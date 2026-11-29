@@ -1,0 +1,17 @@
+{
+  "source_commit": "a57a978a3089092c7713dbbb9d09a3a09b38519e",
+  "platform": "Windows native",
+  "started_at_utc": "2026-11-28T13:59:14.8330947Z",
+  "target_seconds": 86400,
+  "last_sample_at_utc": "2026-11-28T16:15:14.9329722Z",
+  "last_elapsed_ms": 8160055,
+  "last_iterations": 579327600,
+  "samples": 137,
+  "maximum_sample_interval_ms": 60004,
+  "binary_sha256": "defb1f3d456732d34c3f1d11208c9c104e6191916188450c04ae9f9409a46d16",
+  "completed": false,
+  "shutdown_event_id": 1074,
+  "shutdown_initiated_at_utc": "2026-11-28T16:16:10.1680576Z",
+  "exit_code": null,
+  "reason": "Windows orderly shutdown before the target duration"
+}
