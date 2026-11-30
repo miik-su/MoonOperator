@@ -20,6 +20,7 @@ jobs:
           sha256sum --check tools/moonbit-rc1-linux.sha256
           tar -xzf /tmp/moonbit-rc1.tar.gz -C "$sdk"
           tar -xzf /tmp/moonbit-rc1-core.tar.gz -C "$sdk/lib"
+          chmod +x "$sdk/bin/"* "$sdk/bin/internal/tcc"
           export PATH="$sdk/bin:$PATH" MOON_TOOLCHAIN_ROOT="$sdk"
           moon version --all | tee moonbit-rc1-version.txt
           rg -q '^moonc v1\.0\.0-rc1\+3c0520448 ' moonbit-rc1-version.txt
