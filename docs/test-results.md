@@ -9,6 +9,12 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## MoonBit 1.0 RC1 月度验收验证 · 2026-11-30
+
+Linux CI 和 Windows 均使用 `moonc v1.0.0-rc1+3c0520448` 通过原生检查、
+发布构建、19 项核心路径测试及运行示例。独立项目从 Mooncakes 安装 0.1.3
+后，也通过 rc1 运行公开 API 示例。[版本、CI 和验证范围](evidence/20261130-rc1-acceptance/README.md)。
+
 ## Windows 24 小时合成长稳第二轮 · 2026-11-30
 
 不限制速率的第二轮在约 8 小时 43 分钟处出现原生运行时 panic 并退出。保留了
