@@ -21,7 +21,10 @@ stability. Linux reports process RSS/peak RSS initially, every minute and at the
 end, with a bounded progress report; unsupported platforms label RSS unavailable.
 No leak-freedom claim is made. The manual release-validation workflow offers
 60-second or one-hour runs. See the [completed Linux one-hour run](evidence/20261128-linux-soak/README.md)
-for observed RSS and queue state. A 24-hour run still requires a suitable runner.
+for observed RSS and queue state. Use a runner that stays online for a 24-hour
+run. Above one hour the probe caps scheduled iterations at 10,000 per second.
+A shorter run can opt in with `MOONOPERATOR_SOAK_RATE_LIMIT` (100–10,000).
+See the [uncapped Windows failure](evidence/20261130-soak-runtime-panic/README.md).
 
 Separate fresh-container 128/256/512 MiB observations are retained in
 [the Linux snapshot](evidence/20261113-linux/README.md). They measure short

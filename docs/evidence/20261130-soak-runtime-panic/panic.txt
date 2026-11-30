@@ -1,0 +1,7 @@
+PanicError
+    at moonbit_panic
+    at moonbitlang_async_null_pointer
+    at moonbitlang_async_null_pointer
+    at moonbit_utf8_len_from_utf16
+    at BaseThreadInitThunk
+    at RtlUserThreadStart

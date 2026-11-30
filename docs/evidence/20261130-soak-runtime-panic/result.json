@@ -1,0 +1,13 @@
+{
+  "source_commit": "a57a978a3089092c7713dbbb9d09a3a09b38519e",
+  "started_at_utc": "2026-11-29T08:27:46.2066312Z",
+  "panic_log_at_utc": "2026-11-29T17:11:21.5342924Z",
+  "target_seconds": 86400,
+  "last_elapsed_ms": 31380323,
+  "last_iterations": 2144823200,
+  "samples": 524,
+  "maximum_sample_interval_ms": 60014,
+  "binary_sha256": "defb1f3d456732d34c3f1d11208c9c104e6191916188450c04ae9f9409a46d16",
+  "completed": false,
+  "exit_code": null
+}
