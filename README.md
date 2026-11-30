@@ -69,6 +69,14 @@ client-certificate authentication, admission/conversion webhooks, or general JSO
 guest ABI is provided. ResourcesApplied does not mean Pod Ready. See the
 [scope contract](docs/project-scope.md) and [CRD/RBAC subset](docs/crd-rbac.md).
 
+## Source toolchain
+
+Use `moonc v1.0.0-rc1+3c0520448` or later. Install from the
+[official MoonBit download page](https://www.moonbitlang.com/download) and
+verify the compiler with `moon version --all`. The pinned Linux CI checks
+source build, core tests, the workspace example and a clean installation of
+the published package. [RC1 acceptance workflow](https://github.com/miik-su/MoonOperator/actions/workflows/acceptance-rc1.yml)
+
 ## Use the library in another project
 
 In the root of a separate MoonBit module, add the native library dependency.
@@ -85,7 +93,7 @@ records the clean install, source archive checksum and observed result.
 
 ## Start without a cluster
 
-Use the pinned MoonBit toolchain below, clone this repository and enter its root.
+Use the [source toolchain](#source-toolchain), clone this repository and enter its root.
 The separate consumer module resolves the library from a local
 workspace; it needs no credentials, Kubernetes, Docker or Wasmtime:
 
@@ -122,14 +130,9 @@ real Kind run. Full regression and the 24-hour run are separate manual checks.
 
 ## MoonApp on a development cluster
 
-Use `moonc v1.0.0-rc1+3c0520448` or later for source development. See the
-[official installation instructions](https://www.moonbitlang.com/download) and
-verify the compiler with `moon version --all`. The
-[RC1 acceptance workflow](https://github.com/miik-su/MoonOperator/actions/workflows/acceptance-rc1.yml)
-checks the native build, core tests and example. The archived image rebuild
-uses its recorded SDK. The cluster example requires kubectl and a disposable
-development cluster. Linux and Windows native have
-bounded evidence. Kind passed with Kubernetes 1.35.8, 1.36.4 and 1.37.0 on
+The cluster example requires the [source toolchain](#source-toolchain), kubectl
+and a disposable development cluster. The archived image rebuild uses its
+recorded SDK. Native source builds have Linux and Windows evidence. Kind passed with Kubernetes 1.35.8, 1.36.4 and 1.37.0 on
 amd64 using Calico 3.33.0. See the [compatibility results](docs/evidence/20261128-kind-compatibility/README.md). macOS and other cluster combinations remain unverified. The
 commands below use the `default` namespace on a disposable development cluster.
 Check the active context before applying the bundle. An authorized administrator

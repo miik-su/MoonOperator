@@ -36,8 +36,20 @@ jobs:
           moon test --target native
           core/budget_test.mbt cache/budget_test.mbt client/pagination_test.mbt
           queue/heap_test.mbt watch/watch_test.mbt controller/deadline_test.mbt
-          runtime/model_test.mbt transport/kubeconfig_test.mbt rbac/rbac_test.mbt
+          runtime/model_test.mbt runtime/recovery_test.mbt rbac/rbac_test.mbt
+          transport/kubeconfig_test.mbt transport/origin_test.mbt
+          transport/token_rotation_test.mbt core/redaction_test.mbt
           examples/moonapp/status_test.mbt examples/moonapp/operator_test.mbt
-      - name: Run the independent consumer example
+      - name: Verify HTTPS rejects untrusted certificates and hostnames
+        run: moon run tests/tls_negative --target native
+      - name: Run the workspace consumer example
         working-directory: examples/consumer
         run: moon run cmd/main --target native
+      - name: Install and run the published Mooncakes package
+        run: |
+          consumer=$(mktemp -d "$RUNNER_TEMP/moonoperator-consumer.XXXXXX")
+          cp examples/consumer/moon.mod "$consumer/"
+          cp -r examples/consumer/cmd "$consumer/"
+          cd "$consumer"
+          moon run cmd/main --target native
+          moon tree
