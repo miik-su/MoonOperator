@@ -23,7 +23,7 @@ jobs:
           chmod +x "$sdk/bin/"* "$sdk/bin/internal/tcc"
           export PATH="$sdk/bin:$PATH" MOON_TOOLCHAIN_ROOT="$sdk"
           moon version --all | tee moonbit-rc1-version.txt
-          rg -q '^moonc v1\.0\.0-rc1\+3c0520448 ' moonbit-rc1-version.txt
+          grep -Fq 'moonc v1.0.0-rc1+3c0520448 ' moonbit-rc1-version.txt
           moon -C "$sdk/lib/core" bundle --warn-list -a --all
           echo "$sdk/bin" >> "$GITHUB_PATH"
           echo "MOON_TOOLCHAIN_ROOT=$sdk" >> "$GITHUB_ENV"
