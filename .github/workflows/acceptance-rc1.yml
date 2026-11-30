@@ -1,0 +1,42 @@
+name: MoonBit RC1 acceptance
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install the pinned RC1 SDK and core
+        run: |
+          sdk="$RUNNER_TEMP/moonbit-rc1"
+          version='1.0.0-rc1%2B3c0520448'
+          mkdir -p "$sdk/lib"
+          curl --retry 3 --retry-all-errors --max-time 120 -fsSL "https://cli.moonbitlang.com/binaries/$version/moonbit-linux-x86_64.tar.gz" -o /tmp/moonbit-rc1.tar.gz
+          curl --retry 3 --retry-all-errors --max-time 120 -fsSL "https://cli.moonbitlang.com/cores/core-$version.tar.gz" -o /tmp/moonbit-rc1-core.tar.gz
+          sha256sum --check tools/moonbit-rc1-linux.sha256
+          tar -xzf /tmp/moonbit-rc1.tar.gz -C "$sdk"
+          tar -xzf /tmp/moonbit-rc1-core.tar.gz -C "$sdk/lib"
+          export PATH="$sdk/bin:$PATH" MOON_TOOLCHAIN_ROOT="$sdk"
+          moon version --all | tee moonbit-rc1-version.txt
+          rg -q '^moonc v1\.0\.0-rc1\+3c0520448 ' moonbit-rc1-version.txt
+          moon -C "$sdk/lib/core" bundle --warn-list -a --all
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+          echo "MOON_TOOLCHAIN_ROOT=$sdk" >> "$GITHUB_ENV"
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev
+      - run: moon update
+      - run: moon check --target native
+      - run: moon build --release --target native cmd/moonapp cmd/manifests
+      - name: Test core acceptance paths
+        run: >-
+          moon test --target native
+          core/budget_test.mbt cache/budget_test.mbt client/pagination_test.mbt
+          queue/heap_test.mbt watch/watch_test.mbt controller/deadline_test.mbt
+          runtime/model_test.mbt transport/kubeconfig_test.mbt rbac/rbac_test.mbt
+          examples/moonapp/status_test.mbt examples/moonapp/operator_test.mbt
+      - name: Run the independent consumer example
+        working-directory: examples/consumer
+        run: moon run cmd/main --target native

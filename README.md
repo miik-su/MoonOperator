@@ -122,8 +122,13 @@ real Kind run. Full regression and the 24-hour run are separate manual checks.
 
 ## MoonApp on a development cluster
 
-MoonBit 0.10.17+d971670cd / moon 0.1.20261023, native target; kubectl and a
-disposable development cluster are required. Linux and Windows native have
+Use `moonc v1.0.0-rc1+3c0520448` or later for source development. See the
+[official installation instructions](https://www.moonbitlang.com/download) and
+verify the compiler with `moon version --all`. The
+[RC1 acceptance workflow](https://github.com/miik-su/MoonOperator/actions/workflows/acceptance-rc1.yml)
+checks the native build, core tests and example. The archived image rebuild
+uses its recorded SDK. The cluster example requires kubectl and a disposable
+development cluster. Linux and Windows native have
 bounded evidence. Kind passed with Kubernetes 1.35.8, 1.36.4 and 1.37.0 on
 amd64 using Calico 3.33.0. See the [compatibility results](docs/evidence/20261128-kind-compatibility/README.md). macOS and other cluster combinations remain unverified. The
 commands below use the `default` namespace on a disposable development cluster.
