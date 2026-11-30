@@ -14,6 +14,20 @@ async fn main {
       }
     None => 10
   }
+  let rate_limit = match @env.get_env_var("MOONOPERATOR_SOAK_RATE_LIMIT") {
+    Some(value) =>
+      match @json.parse(value) {
+        Number(n, ..) if n == n.floor() && n >= 100.0 && n <= 10000.0 =>
+          n.to_int()
+        _ => fail("soak rate limit must be an integer in 100..10000")
+      }
+    None => if seconds > 3600 { 10000 } else { 0 }
+  }
+  let batch_interval_ms = if rate_limit > 0 {
+    (100000 + rate_limit - 1) / rate_limit
+  } else {
+    0
+  }
   let store = @cache.Store::new(capacity=1000)
   let queue = @queue.Queue::new(capacity=1000)
   let resources : Array[@core.Resource] = []
@@ -57,6 +71,7 @@ async fn main {
   let mut iterations = 0L
   let initial = sample(started, iterations)
   journal.write(initial.stringify() + "\n")
+  let mut batch_start = @async.now()
   let mut next_sample = started + 60000L
   while @async.now() - started < seconds.to_int64() * 1000L {
     let resource = resources[(iterations % 1000L).to_int()]
@@ -74,7 +89,14 @@ async fn main {
     assert_true(queue.pending() <= 1000)
     iterations += 1L
     if iterations % 100L == 0L {
-      @async.pause()
+      let remaining = batch_interval_ms.to_int64() -
+        (@async.now() - batch_start)
+      if remaining > 0L {
+        @async.sleep(remaining.to_int())
+      } else {
+        @async.pause()
+      }
+      batch_start = @async.now()
       if @async.now() >= next_sample {
         let observation = sample(started, iterations)
         journal.write(observation.stringify() + "\n")
@@ -102,6 +124,7 @@ async fn main {
     "completed": true,
     "duration_ms": (@async.now() - started).to_int(),
     "iterations": iterations,
+    "rate_limit_iterations_per_second": rate_limit,
     "objects": 1000,
     "queue_pending_end": queue.pending(),
     "cache_objects_end": store.list(gvk).length(),
@@ -118,6 +141,7 @@ async fn main {
     "resource_count": 1000,
     "name_pattern": "p{index}, index=0..999",
     "duration_seconds": seconds,
+    "rate_limit_iterations_per_second": rate_limit,
     "duplicate_policy": "enqueue each key twice per iteration",
     "failure_policy": "Transport failure when per-key reconcile attempt count modulo 31 is zero (count starts at zero)",
     "queue_capacity": 1000,
