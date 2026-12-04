@@ -40,6 +40,7 @@ jobs:
           transport/kubeconfig_test.mbt transport/origin_test.mbt
           transport/token_rotation_test.mbt core/redaction_test.mbt
           examples/moonapp/status_test.mbt examples/moonapp/operator_test.mbt
+          examples/moonapp/naming_test.mbt examples/moonapp/ownership_test.mbt
       - name: Verify HTTPS rejects untrusted certificates and hostnames
         run: moon run tests/tls_negative --target native
       - name: Run the workspace consumer example

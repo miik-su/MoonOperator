@@ -134,6 +134,8 @@ jobs:
           name: kind-acceptance-${{ matrix.kubernetes }}
           path: |
             kind-e2e-report.json
+            service-baseline.json
+            service-acceptance.json
             kind-soak-report.json
             cluster-client-report.json
             kind-version.json

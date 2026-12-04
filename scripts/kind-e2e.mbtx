@@ -70,6 +70,83 @@ async fn soak(seconds : Int, external : Json) -> Unit {
   println("Kind MoonApp soak verified over " + seconds.to_string() + " seconds")
 }
 
+async fn service_acceptance() -> Unit {
+  let example = @json.parse(kubectl(["create", "--dry-run=client", "-f", "config/moonapp.yaml", "-o", "json"]))
+  let image = field(field(example, "spec"), "image")
+  let rejected : Json = {
+    "apiVersion": "v1", "kind": "Service", "metadata": { "name": "demo.app" },
+    "spec": { "ports": [{ "port": 8080 }] },
+  }
+  let baseline = @shell.Cmd("kubectl", ["--context", "kind-moonoperator-e2e", "-n", "moonoperator-e2e", "create", "--dry-run=server", "-f", "-"], stdin=Text(rejected.stringify()), stdout=Capture, stderr=Capture).output(timeout_ms=15000)
+  assert_true(baseline.exit_code() != 0 && baseline.stderr().contains("metadata.name") && baseline.stderr().contains("demo.app"))
+  let before : Json = { "service_name": "demo.app", "server_exit_code": baseline.exit_code(), "reason": baseline.stderr() }
+  @fs.write_file("service-baseline.json", before.stringify(indent=2))
+  let probe : Json = {
+    "apiVersion": "v1", "kind": "Pod",
+    "metadata": { "name": "service-access-probe" },
+    "spec": { "automountServiceAccountToken": false, "containers": [{
+      "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never",
+      "command": ["/bin/sleep", "900"],
+    }] },
+  }
+  ignore(kubectl(["apply", "-f", "-"], input=probe.stringify()))
+  ignore(kubectl(["wait", "--for=condition=Ready", "pod/service-access-probe", "--timeout=90s"]))
+  let records : Array[Json] = []
+  for name in ["demo-app", "demo.app", "a".repeat(64)] {
+    let app : Json = {
+      "apiVersion": "moonoperator.dev/v1", "kind": "MoonApp", "metadata": { "name": name },
+      "spec": { "image": image, "replicas": 1, "port": 8080 },
+    }
+    ignore(kubectl(["apply", "-f", "-"], input=app.stringify()))
+    ignore(kubectl(["wait", "--for=condition=ResourcesApplied", "moonapp/" + name, "--timeout=90s"]))
+    let object = @json.parse(kubectl(["get", "moonapp/" + name, "-o", "json"]))
+    let owner_uid = field(field(object, "metadata"), "uid")
+    guard field(field(object, "status"), "serviceName") is String(service_name) else { fail("MoonApp Service name missing from status") }
+    if name == "demo-app" { assert_eq(service_name, name) }
+    assert_true(service_name.length() <= 63 && !service_name.contains("."))
+    let deployment = @json.parse(kubectl(["get", "deployment/" + name, "-o", "json"]))
+    let service = @json.parse(kubectl(["get", "service/" + service_name, "-o", "json"]))
+    for child in [deployment, service] {
+      guard field(field(child, "metadata"), "ownerReferences") is Array(owners) else { fail("missing owner") }
+      assert_true(owners.any(owner => field(owner, "uid") == owner_uid && field(owner, "controller") == Json::boolean(true)))
+    }
+    let dep_spec = field(deployment, "spec")
+    let labels = field(field(field(dep_spec, "template"), "metadata"), "labels")
+    assert_eq(labels, field(field(dep_spec, "selector"), "matchLabels"))
+    assert_eq(labels, field(field(service, "spec"), "selector"))
+    for count in [1, 2] {
+      if count == 2 {
+        ignore(kubectl(["patch", "moonapp/" + name, "--type=merge", "-p", "{\"spec\":{\"replicas\":2}}"]))
+        ignore(kubectl(["wait", "--for=jsonpath={.spec.replicas}=2", "deployment/" + name, "--timeout=90s"]))
+      }
+      ignore(kubectl(["rollout", "status", "deployment/" + name, "--timeout=120s"]))
+      for attempt in 0..<60 {
+        let slices = @json.parse(kubectl(["get", "endpointslices", "-l", "kubernetes.io/service-name=" + service_name, "-o", "json"]))
+        guard field(slices, "items") is Array(items) else { fail("missing EndpointSlices") }
+        let mut ready = 0
+        for slice in items {
+          if field(slice, "endpoints") is Array(endpoints) {
+            ready += endpoints.filter(endpoint => field(field(endpoint, "conditions"), "ready") == Json::boolean(true)).length()
+          }
+        }
+        if ready >= count { break }
+        if attempt == 59 { fail("Service did not acquire Ready endpoints") }
+        @async.sleep(1000)
+      }
+      let url = "http://" + service_name + ".moonoperator-e2e.svc.cluster.local:8080/"
+      ignore(kubectl(["exec", "service-access-probe", "--", "/usr/local/bin/diagnostic-probe", url, "body", "Welcome to nginx!"]))
+    }
+    ignore(kubectl(["rollout", "restart", "deployment/moonoperator"]))
+    ignore(kubectl(["rollout", "status", "deployment/moonoperator", "--timeout=120s"]))
+    let current = @json.parse(kubectl(["get", "moonapp/" + name, "-o", "json"]))
+    assert_eq(field(field(current, "status"), "serviceName"), Json::string(service_name))
+    ignore(kubectl(["delete", "moonapp/" + name, "--wait=true"]))
+    ignore(kubectl(["wait", "--for=delete", "service/" + service_name, "deployment/" + name, "--timeout=90s"]))
+    records.push({ "moonapp": name, "service": service_name, "deployment": name, "owner_uid_verified": true, "selectors_match": true, "ready_endpoints_before_and_after_scale": true, "service_dns_http_200_and_body": true, "stable_after_restart": true, "garbage_collected": true })
+    @fs.write_file("service-acceptance.json", Json::array(records).stringify(indent=2))
+  }
+}
+
 async fn main {
   // The script only touches an explicitly named disposable Kind context.
   let args = @env.args()
@@ -203,7 +280,8 @@ async fn main {
   ignore(kubectl(["delete", "moonapp", "demo-app", "--wait=true"]))
   ignore(kubectl(["wait", "--for=delete", "deployment/demo-app", "--timeout=90s"]))
   ignore(kubectl(["wait", "--for=delete", "service/demo-app", "--timeout=90s"]))
-  let report : Json = { "suite": "kind-moonapp", "create_update_drift_restart_gc": true, "empty_image_rejected_by_admission": true, "rbac_positive_negative": true, "generation_conditions": true, "external_status_and_condition_order_preserved": true, "ready_not_overclaimed": true, "explicit_adoption_permissions": true }
+  service_acceptance()
+  let report : Json = { "suite": "kind-moonapp", "service_dns_http_acceptance": true, "create_update_drift_restart_gc": true, "empty_image_rejected_by_admission": true, "rbac_positive_negative": true, "generation_conditions": true, "external_status_and_condition_order_preserved": true, "ready_not_overclaimed": true, "explicit_adoption_permissions": true }
   @fs.write_file("kind-e2e-report.json", report.stringify(indent=2))
   println("Kind MoonApp create/update/drift/restart/GC verified")
 }
