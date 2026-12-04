@@ -1,0 +1,68 @@
+name: MoonApp Service acceptance
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  service:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kubernetes: v1.35.8
+            node: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+          - kubernetes: v1.36.4
+            node: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+          - kubernetes: v1.37.0
+            node: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-moonbit
+        with:
+          scalar-utf: 'true'
+      - run: moon build cmd/moonapp cmd/manifests cmd/diagnostic_probe --target native --release
+      - name: Build disposable test images from the verified runtime
+        run: |
+          archive=moonoperator-v0.1.2-linux-amd64-image.tar.gz
+          curl --retry 3 --retry-all-errors --max-time 120 -fsSL "https://github.com/miik-su/MoonOperator/releases/download/v0.1.2/$archive" -o "$archive"
+          awk -v name="$archive" '$2 == name { print }' docs/evidence/20261125-v0.1.2/SHA256SUMS | sha256sum --check
+          docker load -i "$archive"
+          docker build --network none -t moonoperator:dev -t moonoperator-probe:dev -f - . <<'DOCKERFILE'
+          FROM moonoperator:0.1.2
+          COPY _build/native/release/build/cmd/moonapp/moonapp.exe /usr/local/bin/moonoperator
+          COPY _build/native/release/build/cmd/diagnostic_probe/diagnostic_probe.exe /usr/local/bin/diagnostic-probe
+          DOCKERFILE
+      - name: Start disposable Kind cluster
+        env:
+          KIND_NODE: ${{ matrix.node }}
+          KUBERNETES_VERSION: ${{ matrix.kubernetes }}
+        run: |
+          curl --retry 3 --retry-all-errors --max-time 120 -fsSL https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o /tmp/kind || curl --retry 2 --max-time 120 -fsSL -H 'Accept: application/octet-stream' https://api.github.com/repos/kubernetes-sigs/kind/releases/assets/531396433 -o /tmp/kind
+          sha256sum --check tools/kind-linux.sha256
+          chmod +x /tmp/kind
+          /tmp/kind create cluster --name moonoperator-e2e --image "$KIND_NODE" --wait 120s
+          /tmp/kind load docker-image moonoperator:dev moonoperator-probe:dev --name moonoperator-e2e
+          kubectl --context kind-moonoperator-e2e version -o json > kind-version.json
+          jq -e --arg version "$KUBERNETES_VERSION" '.serverVersion.gitVersion == $version' kind-version.json
+      - name: Check admission, endpoints, DNS, HTTP and cleanup
+        run: moon run scripts/kind-e2e.mbtx -- _build/native/release/build/cmd/manifests/manifests.exe services
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: moonapp-service-${{ matrix.kubernetes }}
+          path: |
+            kind-version.json
+            service-baseline.json
+            service-acceptance.json
+      - name: Retain diagnostics
+        if: failure()
+        run: |
+          kubectl --context kind-moonoperator-e2e -n moonoperator-e2e get moonapps,pods,deployments,services,endpointslices -o wide || true
+          kubectl --context kind-moonoperator-e2e -n moonoperator-e2e logs deployment/moonoperator || true
+      - name: Delete disposable cluster
+        if: always()
+        run: |
+          if [ -x /tmp/kind ]; then /tmp/kind delete cluster --name moonoperator-e2e; fi

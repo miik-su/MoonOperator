@@ -1,6 +1,10 @@
 ///|
 async fn main {
   let args = @env.args()
+  if args.length() == 2 && args[1] == "hold" {
+    @async.sleep(900000)
+    return
+  }
   guard (args.length() == 3 && ["allow", "deny"].contains(args[2])) ||
     (args.length() == 4 && args[2] == "body") else {
     fail("usage: diagnostic_probe URL allow|deny|body [EXPECTED_BODY_TEXT]")

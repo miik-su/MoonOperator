@@ -86,7 +86,7 @@ async fn service_acceptance() -> Unit {
     "metadata": { "name": "service-access-probe" },
     "spec": { "automountServiceAccountToken": false, "containers": [{
       "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never",
-      "command": ["/bin/sleep", "900"],
+      "command": ["/usr/local/bin/diagnostic-probe", "hold"],
     }] },
   }
   ignore(kubectl(["apply", "-f", "-"], input=probe.stringify()))
@@ -138,8 +138,12 @@ async fn service_acceptance() -> Unit {
     }
     ignore(kubectl(["rollout", "restart", "deployment/moonoperator"]))
     ignore(kubectl(["rollout", "status", "deployment/moonoperator", "--timeout=120s"]))
+    let changed = @json.parse(kubectl(["patch", "moonapp/" + name, "--type=merge", "-p", "{\"spec\":{\"replicas\":1}}", "-o", "json"]))
+    let generation = field(field(changed, "metadata"), "generation")
+    ignore(kubectl(["wait", "--for=jsonpath={.status.observedGeneration}=" + generation.stringify(), "moonapp/" + name, "--timeout=90s"]))
     let current = @json.parse(kubectl(["get", "moonapp/" + name, "-o", "json"]))
     assert_eq(field(field(current, "status"), "serviceName"), Json::string(service_name))
+    ignore(kubectl(["wait", "--for=jsonpath={.spec.replicas}=1", "deployment/" + name, "--timeout=90s"]))
     ignore(kubectl(["delete", "moonapp/" + name, "--wait=true"]))
     ignore(kubectl(["wait", "--for=delete", "service/" + service_name, "deployment/" + name, "--timeout=90s"]))
     records.push({ "moonapp": name, "service": service_name, "deployment": name, "owner_uid_verified": true, "selectors_match": true, "ready_endpoints_before_and_after_scale": true, "service_dns_http_200_and_body": true, "stable_after_restart": true, "garbage_collected": true })
@@ -150,8 +154,9 @@ async fn service_acceptance() -> Unit {
 async fn main {
   // The script only touches an explicitly named disposable Kind context.
   let args = @env.args()
-  guard args.length() == 2 || args.length() == 3 else { fail("usage: kind-e2e.mbtx MANIFEST_GENERATOR_BINARY [SOAK_SECONDS]") }
-  let soak_seconds = if args.length() == 3 {
+  guard args.length() == 2 || args.length() == 3 else { fail("usage: kind-e2e.mbtx MANIFEST_GENERATOR_BINARY [SOAK_SECONDS|services]") }
+  let services_only = args.length() == 3 && args[2] == "services"
+  let soak_seconds = if args.length() == 3 && !services_only {
     match @json.parse(args[2]) {
       Number(n, ..) if n == n.floor() && n >= 0.0 && n <= 3600.0 => n.to_int()
       _ => fail("soak duration must be 0..3600 seconds")
@@ -163,6 +168,12 @@ async fn main {
   bundle.check()
   ignore(kubectl(["apply", "-f", "-"], input=bundle.stdout()))
   ignore(kubectl(["wait", "--for=condition=Established", "crd/moonapps.moonoperator.dev", "--timeout=60s"]))
+  if services_only {
+    ignore(kubectl(["apply", "-f", "config/operator.yaml"]))
+    ignore(kubectl(["rollout", "status", "deployment/moonoperator", "--timeout=120s"]))
+    service_acceptance()
+    return
+  }
   let identity = "system:serviceaccount:moonoperator-e2e:moonoperator"
   let permission_results : Array[Json] = []
   for (verb, resource, subresource, expected) in [("get", "moonapps.moonoperator.dev", "", "yes"), ("create", "deployments.apps", "", "yes"), ("update", "moonapps.moonoperator.dev", "finalizers", "yes"), ("get", "secrets", "", "no"), ("update", "networkpolicies.networking.k8s.io", "", "no"), ("delete", "deployments.apps", "", "no")] {
