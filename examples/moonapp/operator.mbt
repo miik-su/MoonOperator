@@ -52,8 +52,16 @@ pub fn desired(
     raise @core.Invalid("MoonApp image is empty")
   }
   let key = app.key()
+  if !valid_app_name(key.name) {
+    raise @core.Invalid("invalid MoonApp DNS subdomain name")
+  }
+  let service_name = service_name(key.ns, key.name)
   let labels : Json = {
-    "app.kubernetes.io/instance": key.name,
+    "app.kubernetes.io/instance": if key.name.length() <= 63 {
+      key.name
+    } else {
+      service_name
+    },
     "app.kubernetes.io/managed-by": "moonoperator",
   }
   let meta : Json = { "name": key.name, "namespace": key.ns, "labels": labels }
@@ -93,7 +101,7 @@ pub fn desired(
   let service = @core.Resource::from_json({
     "apiVersion": "v1",
     "kind": "Service",
-    "metadata": meta,
+    "metadata": { "name": service_name, "namespace": key.ns, "labels": labels },
     "spec": {
       "selector": labels,
       "ports": [
@@ -161,11 +169,12 @@ pub async fn reconcile(
   if app.deleting() {
     return Complete
   } // OwnerReference garbage collection owns children.
+  let name_valid = valid_app_name(key.name)
   let mut spec_accepted = false
   let failure : Error? = try {
-    ignore(@crd.validate(spec_schema(), @core.field(app.json(), "spec")))
+    let children = desired(app)
     spec_accepted = true
-    apply_resources(client, app, adopt_unowned~)
+    apply_resources(client, app, children, adopt_unowned~)
     None
   } catch {
     error => Some(error)
@@ -177,6 +186,8 @@ pub async fn reconcile(
           spec_accepted,
           if spec_accepted {
             "OwnershipConflict"
+          } else if !name_valid {
+            "InvalidApplicationName"
           } else {
             "InvalidSpec"
           },
@@ -208,6 +219,7 @@ pub async fn reconcile(
     app,
     accepted=true,
     applied=true,
+    service_name=service_name(key.ns, key.name),
     reason="ResourcesApplied",
     message="Desired Deployment and Service API resources have been applied",
   )
@@ -218,10 +230,12 @@ pub async fn reconcile(
 async fn apply_resources(
   client : @client.Client,
   app : @core.Resource,
+  children : Array[(@core.ResourceType, @core.Resource)],
   adopt_unowned~ : Bool,
 ) -> Unit {
-  let key = app.key()
-  for (kind, expected) in desired(app) {
+  let writes : Array[(@core.ResourceType, @core.Resource, Bool)] = []
+  for (kind, expected) in children {
+    let key = expected.key()
     let existing = try client.get(kind, key.ns, key.name) catch {
       @core.Api(404, _) => None
       error => raise error
@@ -229,7 +243,7 @@ async fn apply_resources(
       resource => Some(resource)
     }
     match existing {
-      None => ignore(client.create(kind, expected))
+      None => writes.push((kind, expected, true))
       Some(actual) => {
         let references = @core.field(actual.metadata(), "ownerReferences")
         let ours = match references {
@@ -240,7 +254,7 @@ async fn apply_resources(
             })
           _ => false
         }
-        if !ours && !adopt_unowned {
+        if !ours && (!adopt_unowned || key.name != app.key().name) {
           raise @core.Invalid("refusing to adopt an existing resource")
         }
         // Explicit adoption still rejects a foreign controlling owner.
@@ -249,6 +263,13 @@ async fn apply_resources(
           dependent_type=kind,
           owner_type=app_type,
         )
+        if kind.gvk == deployment_type.gvk &&
+          @core.field(@core.field(actual.json(), "spec"), "selector") !=
+          @core.field(@core.field(expected.json(), "spec"), "selector") {
+          raise @core.Invalid(
+            "existing Deployment selector requires explicit migration",
+          )
+        }
         // Owner references have merge-by-identity semantics, not array replacement.
         let expected = expected.with_metadata(
           "ownerReferences",
@@ -256,9 +277,17 @@ async fn apply_resources(
         )
         let merged = overlay(owned.json(), expected.json())
         if !contains_desired(actual.json(), expected.json()) {
-          ignore(client.update(kind, @core.Resource::from_json(merged)))
+          writes.push((kind, @core.Resource::from_json(merged), false))
         }
       }
+    }
+  }
+  // Kubernetes writes can still fail independently after preflight.
+  for (kind, resource, create) in writes {
+    if create {
+      ignore(client.create(kind, resource))
+    } else {
+      ignore(client.update(kind, resource))
     }
   }
 }

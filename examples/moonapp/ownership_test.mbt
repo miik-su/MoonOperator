@@ -21,7 +21,15 @@ async test "MoonApp refuses implicit adoption and preserves unrelated owners" {
         "namespace": "demo",
         "ownerReferences": [{ "uid": "other", "controller": false }],
       },
-      "spec": { "replicas": 9 },
+      "spec": {
+        "replicas": 9,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/instance": "demo",
+            "app.kubernetes.io/managed-by": "moonoperator",
+          },
+        },
+      },
     }),
   )
   let writes = fake.write_count()

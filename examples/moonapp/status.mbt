@@ -6,6 +6,7 @@ async fn publish_status(
   app : @core.Resource,
   accepted~ : Bool,
   applied~ : Bool,
+  service_name~ : String = "",
   reason~ : String,
   message~ : String,
 ) -> Unit {
@@ -67,6 +68,11 @@ async fn publish_status(
       "Degraded"
     },
     "conditions": conditions,
+    "serviceName": if applied {
+      Json::string(service_name)
+    } else {
+      Json::null()
+    },
   })
   if old != status {
     ignore(
