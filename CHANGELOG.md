@@ -1,3 +1,12 @@
+# Unreleased
+
+- MoonApp generates portable Service names for dotted, digit-prefixed and long
+  names. Deployment names and existing short instance labels are preserved.
+- Reconciliation checks both children for conflicts before writing, and
+  reports the applied Service name in `status.serviceName`.
+- Kind exercises actual Service DNS, Ready EndpointSlices and HTTP access for
+  conventional, dotted and long MoonApp names.
+
 # 0.1.3
 
 Package the Linux amd64 image and corresponding sources after independent

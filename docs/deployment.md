@@ -27,6 +27,55 @@ Create the namespace before applying namespaced objects. MOONOPERATOR_KUBECONFIG
 bearer/CA-file kubeconfig instead of the loopback proxy. Supported fields and
 explicit exclusions are in project-scope.md and transport/config.mbt.
 
+## MoonApp child names and Service access
+
+MoonApp accepts lowercase DNS-subdomain names up to 253 characters. Its
+Deployment keeps the MoonApp name. The Service keeps names that begin with
+a letter and fit the 63-character DNS-label rules. Other names receive a
+stable `mo-<short-name>-<16-hex-digits>` Service name derived from the namespace
+and original name. Short instance labels retain their existing value, including
+dots. Long names use the derived value in the Deployment selector, Pod labels
+and Service selector.
+
+With the example controller running, use the same image as the `demo-app`
+fixture to create a dotted-name MoonApp.
+
+```sh
+image=$(kubectl -n default get moonapp/demo-app -o jsonpath='{.spec.image}')
+kubectl -n default apply -f - <<EOF
+apiVersion: moonoperator.dev/v1
+kind: MoonApp
+metadata:
+  name: demo.app
+spec:
+  image: "$image"
+  replicas: 1
+  port: 8080
+EOF
+kubectl -n default wait --for=condition=ResourcesApplied moonapp/demo.app --timeout=90s
+```
+
+After `ResourcesApplied=True`, read the actual Service name from status. The
+following commands use the pinned NGINX example on port 8080.
+
+```sh
+kubectl -n default rollout status deployment/demo.app --timeout=120s
+service=$(kubectl -n default get moonapp/demo.app -o jsonpath='{.status.serviceName}')
+kubectl -n default get endpointslices -l "kubernetes.io/service-name=$service"
+kubectl -n default port-forward "service/$service" 8080:8080
+```
+
+Use `curl --fail http://127.0.0.1:8080/` from a second terminal. From inside the
+cluster the Service is available at `http://<service>.default.svc.cluster.local:8080/`.
+
+Reconciliation checks both child objects and their owners before writing either
+one. A derived Service with a different owner or without an owner is rejected.
+An existing Deployment whose immutable selector differs from the expected value
+requires an explicit migration. Review its owner and dependents before recreating
+it in a controlled rollout. The operator leaves the conflicting objects in
+place. Independent API writes can still partially succeed. The next reconcile
+reuses successful children and fills in missing ones.
+
 ## In-cluster process
 
 To use the Linux amd64 release archive on a development cluster, download the

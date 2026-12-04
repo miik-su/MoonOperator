@@ -11,7 +11,7 @@ This scope is a capability contract, not a claim of production certification.
 | Recovery/cache | Scope-checked LIST/WATCH, 410 recovery, atomic bounded snapshots, UID-safe tombstones | Collection checks constrain admission; Kubernetes RBAC authorizes requests. Independent watches of one GVK require separate Stores. No durable queue/cache or streaming initial events |
 | Workers | Cooperative concurrency, dedup, backoff, deadlines, finalizers/owners | One replica; no Lease election, OS-thread-safe sharing or forced cancellation of arbitrary blocking code |
 | CRD/RBAC | Bounded schema subset, equal-schema served versions, explicit namespaced rules | No full OpenAPI validator, admission/conversion webhook or inferred production permissions |
-| MoonApp | Desired Deployment/Service, idempotence/drift, generation-aware conditions | ResourcesApplied is API state; Ready stays Unknown without workload observation |
+| MoonApp | Desired Deployment/Service, portable Service names, drift repair and generation-aware conditions | `status.serviceName` identifies the Service when resources are applied. `Ready` stays Unknown without workload observation. [Child name and migration rules](deployment.md#moonapp-child-names-and-service-access) |
 | Diagnostics | Fixed metrics/histograms, safe events, cache/disconnect readiness | No built-in auth; trusted network/NetworkPolicy or authenticated proxy required |
 | WASM | Optional Wasmtime 50.0.3 scalar ABI v1 | No general JSON guest or cluster credentials; not a full process-RSS/multitenant sandbox |
 

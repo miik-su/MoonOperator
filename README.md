@@ -167,6 +167,9 @@ MoonApp creates owned Deployment/Service resources, updates spec/status
 idempotently and repairs drift every 30 seconds. `ResourcesApplied=True` checks
 the resource reconciliation. To check the workload too, run
 `kubectl --namespace default rollout status deployment/demo-app --timeout=120s`.
+For dotted or long MoonApp names, read `.status.serviceName` after reconciliation
+and use that value to locate the Service. Deployment and label compatibility,
+conflict handling and access commands are in the [child names and Service guide](docs/deployment.md#moonapp-child-names-and-service-access).
 Existing same-name children are never adopted by default. The generated workload
 requires a non-root image and applies seccomp, dropped capabilities, disabled
 privilege escalation and resource limits. The bundled example uses a pinned
