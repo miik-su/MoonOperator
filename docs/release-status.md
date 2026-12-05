@@ -17,6 +17,12 @@ linked from the [November 26 test record](evidence/20261126-mooncakes/README.md)
 The Mooncakes 0.1.3 library passed a clean consumer install and run after
 publication. See the [registry verification](evidence/20261128-mooncakes/README.md).
 
+The [v0.1.4 draft evidence](evidence/20261205-v0.1.4-draft/README.md) covers
+matching independent builds, the reloaded Linux amd64 candidate in Kind,
+Ubuntu-signed corresponding sources and five verified draft attachments.
+The candidate includes Ubuntu's OpenSSL `3.0.13-0ubuntu3.18` update. The
+v0.1.4 public download and rebuild check follows publication.
+
 ## Earlier validation
 
 Earlier bounded evidence is archived in

@@ -37,9 +37,12 @@ See the
 and the [v0.1.2 release and public acceptance results](docs/evidence/20261125-v0.1.2/README.md).
 [Earlier releases](https://github.com/miik-su/MoonOperator/releases) remain available.
 
-The [v0.1.3 draft verification](docs/evidence/20261125-v0.1.3-draft/README.md)
-records the independent builds and the five verified draft assets. The public
-download above is v0.1.2.
+The [v0.1.4 draft verification](docs/evidence/20261205-v0.1.4-draft/README.md)
+records two matching builds, a Kind deployment, the Ubuntu OpenSSL security
+update, and checksums for the draft assets. The public v0.1.2 image predates
+that security update. See the
+[v0.1.3 draft verification](docs/evidence/20261125-v0.1.3-draft/README.md)
+for the previous candidate.
 
 For future versions, see [release packaging and GitHub drafts](docs/deployment.md#prepare-a-new-release)
 and [public release acceptance](docs/deployment.md#reproduce-the-image-id).

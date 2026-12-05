@@ -1,5 +1,7 @@
 # 0.1.4
 
+- Use Ubuntu's OpenSSL 3.0.13-0ubuntu3.18 update in the Linux amd64 image.
+- Check runner boot hashes and signed matching source archives before creating a draft.
 - Require Wasmtime 50.0.4 for the optional WASM host and verify its upstream archive SHA-256.
 
 - MoonApp generates portable Service names for dotted, digit-prefixed and long
