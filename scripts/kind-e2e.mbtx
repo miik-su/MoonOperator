@@ -70,6 +70,22 @@ async fn soak(seconds : Int, external : Json) -> Unit {
   println("Kind MoonApp soak verified over " + seconds.to_string() + " seconds")
 }
 
+async fn check_service_http(service_name : String) -> Unit {
+  let url = "http://" + service_name + ".moonoperator-e2e.svc.cluster.local:8080/"
+  let command = ["--context", "kind-moonoperator-e2e", "-n", "moonoperator-e2e",
+    "exec", "service-access-probe", "--", "/usr/local/bin/diagnostic-probe", url,
+    "body", "Welcome to nginx!"]
+  for attempt in 0..<30 {
+    let result = @shell.Cmd("kubectl", command, stdout=Capture, stderr=Capture).output(timeout_ms=5000)
+    if result.exit_code() == 0 { return }
+    if attempt == 29 {
+      println(url + ": " + result.stderr())
+      result.check()
+    }
+    @async.sleep(1000)
+  }
+}
+
 async fn service_acceptance() -> Unit {
   let example = @json.parse(kubectl(["create", "--dry-run=client", "-f", "config/moonapp.yaml", "-o", "json"]))
   let image = field(field(example, "spec"), "image")
@@ -133,8 +149,7 @@ async fn service_acceptance() -> Unit {
         if attempt == 59 { fail("Service did not acquire Ready endpoints") }
         @async.sleep(1000)
       }
-      let url = "http://" + service_name + ".moonoperator-e2e.svc.cluster.local:8080/"
-      ignore(kubectl(["exec", "service-access-probe", "--", "/usr/local/bin/diagnostic-probe", url, "body", "Welcome to nginx!"]))
+      check_service_http(service_name)
     }
     ignore(kubectl(["rollout", "restart", "deployment/moonoperator"]))
     ignore(kubectl(["rollout", "status", "deployment/moonoperator", "--timeout=120s"]))
@@ -144,6 +159,7 @@ async fn service_acceptance() -> Unit {
     let current = @json.parse(kubectl(["get", "moonapp/" + name, "-o", "json"]))
     assert_eq(field(field(current, "status"), "serviceName"), Json::string(service_name))
     ignore(kubectl(["wait", "--for=jsonpath={.spec.replicas}=1", "deployment/" + name, "--timeout=90s"]))
+    check_service_http(service_name)
     ignore(kubectl(["delete", "moonapp/" + name, "--wait=true"]))
     ignore(kubectl(["wait", "--for=delete", "service/" + service_name, "deployment/" + name, "--timeout=90s"]))
     records.push({ "moonapp": name, "service": service_name, "deployment": name, "owner_uid_verified": true, "selectors_match": true, "ready_endpoints_before_and_after_scale": true, "service_dns_http_200_and_body": true, "stable_after_restart": true, "garbage_collected": true })
