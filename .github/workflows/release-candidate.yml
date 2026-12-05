@@ -57,7 +57,13 @@ jobs:
             printf 'SOURCE_DATE_EPOCH=%s\n' "$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ct)"
           } >> "$GITHUB_ENV"
           dpkg-query -W -f='${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n' gcc-13 libc6-dev libgcc-13-dev > "$RUNNER_TEMP/receipt/builder-packages.tsv"
-          jq -n --arg host "$(hostname)" --arg source_dir "$src" --arg runner "$RUNNER_NAME" '{host:$host,source_directory:$source_dir,runner:$runner}' > "$RUNNER_TEMP/receipt/runner.json"
+          # Hosted runner images can share a hostname. Each boot generates a fresh kernel UUID.
+          read -r boot_id < /proc/sys/kernel/random/boot_id
+          [[ "$boot_id" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]
+          boot_id_sha256=$(printf '%s' "$boot_id" | sha256sum | cut -d ' ' -f 1)
+          jq -n --arg boot_id_sha256 "$boot_id_sha256" --arg host "$(hostname)" \
+            --arg source_dir "$src" --arg runner "$RUNNER_NAME" \
+            '{boot_id_sha256:$boot_id_sha256,host:$host,source_directory:$source_dir,runner:$runner}' > "$RUNNER_TEMP/receipt/runner.json"
       - name: Compile and build the single-layer image without build cache
         run: |
           sudo -n unshare --mount --propagation private -- bash -euc '
@@ -157,8 +163,13 @@ jobs:
           for receipt in image.json module-sources.sha256 builder-packages.tsv runtime-source-packages.tsv; do
             cmp "$a/$receipt" "$b/$receipt"
           done
-          for key in host source_directory; do
-            test "$(jq -er --arg key "$key" '.[$key]' "$a/runner.json")" != "$(jq -er --arg key "$key" '.[$key]' "$b/runner.json")"
+          for key in boot_id_sha256 source_directory; do
+            left=$(jq -er --arg key "$key" '.[$key] | strings | select(length > 0)' "$a/runner.json")
+            right=$(jq -er --arg key "$key" '.[$key] | strings | select(length > 0)' "$b/runner.json")
+            if [[ "$left" == "$right" ]]; then
+              echo "::error::Build receipts have the same $key"
+              exit 1
+            fi
           done
           jq -e '.operator_ready and .moonapp_resources_applied and .service_port_after == 8081' "$a/release-candidate.json"
           cd candidate/release-payload
