@@ -6,11 +6,12 @@ FROM base AS trust-bootstrap
 RUN apt-get update && apt-get download ca-certificates=20240203 && dpkg-deb -x ca-certificates_20240203_all.deb /bootstrap && cat /bootstrap/usr/share/ca-certificates/mozilla/*.crt > /bootstrap/ca-certificates.crt
 
 FROM base AS runtime
+ARG UBUNTU_SNAPSHOT=20261205T000000Z
 # Use bootstrap trust only during APT setup. Package installation owns runtime trust.
 RUN --mount=type=bind,from=trust-bootstrap,source=/bootstrap/ca-certificates.crt,target=/tmp/bootstrap-ca.crt \
-    apt-get -o Acquire::https::CaInfo=/tmp/bootstrap-ca.crt update --snapshot 20261120T000000Z \
-    && apt-get -o Acquire::https::CaInfo=/tmp/bootstrap-ca.crt upgrade -y --no-install-recommends --snapshot 20261120T000000Z \
-    && apt-get -o Acquire::https::CaInfo=/tmp/bootstrap-ca.crt install -y --no-install-recommends --snapshot 20261120T000000Z ca-certificates libssl3t64 \
+    apt-get -o Acquire::https::CaInfo=/tmp/bootstrap-ca.crt update --snapshot "${UBUNTU_SNAPSHOT}" \
+    && apt-get -o Acquire::https::CaInfo=/tmp/bootstrap-ca.crt upgrade -y --no-install-recommends --snapshot "${UBUNTU_SNAPSHOT}" \
+    && apt-get -o Acquire::https::CaInfo=/tmp/bootstrap-ca.crt install -y --no-install-recommends --snapshot "${UBUNTU_SNAPSHOT}" ca-certificates=20261130ubuntu0.24.04.1 libssl3t64=3.0.13-0ubuntu3.18 \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libc6)" ge 2.39-0ubuntu8.12 \
     && dpkg-query -W > /usr/share/moonoperator-runtime-packages.txt \
     && rm -rf /var/lib/apt/lists/*
