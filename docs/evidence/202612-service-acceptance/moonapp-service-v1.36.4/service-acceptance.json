@@ -1,0 +1,35 @@
+[
+  {
+    "moonapp": "demo-app",
+    "service": "demo-app",
+    "deployment": "demo-app",
+    "owner_uid_verified": true,
+    "selectors_match": true,
+    "ready_endpoints_before_and_after_scale": true,
+    "service_dns_http_200_and_body": true,
+    "stable_after_restart": true,
+    "garbage_collected": true
+  },
+  {
+    "moonapp": "demo.app",
+    "service": "mo-demo-app-9b72ec7938a04562",
+    "deployment": "demo.app",
+    "owner_uid_verified": true,
+    "selectors_match": true,
+    "ready_endpoints_before_and_after_scale": true,
+    "service_dns_http_200_and_body": true,
+    "stable_after_restart": true,
+    "garbage_collected": true
+  },
+  {
+    "moonapp": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "service": "mo-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-41e1c0a6e6beb85c",
+    "deployment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "owner_uid_verified": true,
+    "selectors_match": true,
+    "ready_endpoints_before_and_after_scale": true,
+    "service_dns_http_200_and_body": true,
+    "stable_after_restart": true,
+    "garbage_collected": true
+  }
+]

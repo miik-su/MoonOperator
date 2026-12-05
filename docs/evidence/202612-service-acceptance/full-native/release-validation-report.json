@@ -1,0 +1,17 @@
+{
+  "source_commit": "3088b070d4689e0f04dd529c9cd4f5c781043ec8",
+  "mode": "full",
+  "command": [
+    "test",
+    "--target",
+    "native"
+  ],
+  "toolchain": "moon 0.1.20261023 (3778465 2026-10-23) ~/.moon/bin/moon\nmoonc v0.10.17+d971670cd (2026-10-23) ~/.moon/bin/moonc\nmoonrun 0.1.20261023 (3778465 2026-10-23) ~/.moon/bin/moonrun\n\nFeature flags enabled: rr_moon_mod,rr_moon_pkg\n",
+  "exit_code": 0,
+  "test_counts": {
+    "total": 82,
+    "passed": 82,
+    "failed": 0
+  },
+  "scope": "all native package tests selected by moon test"
+}

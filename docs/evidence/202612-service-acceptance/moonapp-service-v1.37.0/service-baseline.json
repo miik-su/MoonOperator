@@ -1,0 +1,5 @@
+{
+  "service_name": "demo.app",
+  "server_exit_code": 1,
+  "reason": "The Service \"demo.app\" is invalid: metadata.name: Invalid value: \"demo.app\": must not contain dots\n"
+}

@@ -9,6 +9,13 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## MoonApp Service 命名与真实访问 · 2026-12-05
+
+三版 Kind 验证了 API 拒绝旧点号 Service 名称，以及修复后普通、点号、64 字符
+MoonApp 的 EndpointSlice、集群 DNS、HTTP 200、扩容、重启后的协调和删除清理。
+同一实现通过 82 项原生测试和一小时 Linux 合成回归。
+[原始证据与源码版本](evidence/202612-service-acceptance/README.md)。
+
 ## MoonBit 1.0 RC1 月度验收验证 · 2026-11-30
 
 Linux CI 和 Windows 均使用 `moonc v1.0.0-rc1+3c0520448` 通过原生检查、
