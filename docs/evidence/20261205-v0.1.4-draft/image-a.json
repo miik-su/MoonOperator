@@ -1,0 +1,13 @@
+{
+  "version": "0.1.4",
+  "source_commit": "50de46056f2e665b34c7e6af62af1e13c4875fa3",
+  "source_date_epoch": 1796477509,
+  "platform": "linux/amd64",
+  "image_id": "sha256:137a695bf178db6321b782b33f86a8763dfc2732066bacf598e04844497fc6fb",
+  "created": "2026-12-05T13:31:49Z",
+  "filesystem_layers": [
+    "sha256:4e9358d7f41ecd5c5bfeef364f07a001b6362d7d3e7fc5c549bfb131f4c70c42"
+  ],
+  "runtime_user": "65532:65532",
+  "executable_sha256": "4a0a9f50e594194c0fca3e0b7c1fffc7c8b76b85d0ad1bc486b2996ee31f5356"
+}

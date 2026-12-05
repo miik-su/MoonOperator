@@ -1,0 +1,104 @@
+{
+  "apt_snapshot": "20261205T000000Z",
+  "archive_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+  "index": {
+    "pocket": "noble-security",
+    "inrelease_sha256": "58485edbf4b1f531eda35ab6533a1bab5d2425bd0bf9661bb58b35d4faccb281",
+    "sources_xz_sha256": "47bf4953d9888c9abe6818a97bcea761c49aa9663cd9c0be415a8118136446d2",
+    "sources_xz_bytes": 342924
+  },
+  "source_packages": [
+    {
+      "source": "ca-certificates",
+      "version": "20261130ubuntu0.24.04.1",
+      "pocket": "noble-security",
+      "directory": "pool/main/c/ca-certificates",
+      "files": [
+        {
+          "sha256": "42e724f31f73046f24b21a225744c4668668e1a1bb17130528ad2731d5f84d83",
+          "bytes": 268256,
+          "file": "ca-certificates_20261130ubuntu0.24.04.1.tar.xz"
+        },
+        {
+          "sha256": "e61cd3f29f50fa8d6819f1493640fc363c70242138888a78021289140904e9dd",
+          "bytes": 1876,
+          "file": "ca-certificates_20261130ubuntu0.24.04.1.dsc"
+        }
+      ]
+    },
+    {
+      "source": "gcc-13",
+      "version": "13.3.0-6ubuntu2~24.04.1",
+      "pocket": "noble-security",
+      "directory": "pool/main/g/gcc-13",
+      "files": [
+        {
+          "sha256": "3b85d91bf38d1b858d9d01134f4046b3359731968ed4e6e912d29717a35d1a46",
+          "bytes": 92761021,
+          "file": "gcc-13_13.3.0.orig.tar.gz"
+        },
+        {
+          "sha256": "5523658f272ad6d15a83b6e26d178fbd5cb7709ec7ce2ca52b0c843e19c228e3",
+          "bytes": 646156,
+          "file": "gcc-13_13.3.0-6ubuntu2~24.04.1.debian.tar.xz"
+        },
+        {
+          "sha256": "86b4012c312ac13e3e092877719a62a5b5dbab082ae7e9680780a25c6a13ddc6",
+          "bytes": 39540,
+          "file": "gcc-13_13.3.0-6ubuntu2~24.04.1.dsc"
+        }
+      ]
+    },
+    {
+      "source": "glibc",
+      "version": "2.39-0ubuntu8.12",
+      "pocket": "noble-security",
+      "directory": "pool/main/g/glibc",
+      "files": [
+        {
+          "sha256": "2cce427ef7933c17379f5514e4f0ccf8dffae5bf8c72f0f7e0bf8b8401f34be5",
+          "bytes": 833,
+          "file": "glibc_2.39.orig.tar.xz.asc"
+        },
+        {
+          "sha256": "2dd63e1aef4623627bd67c1b8479baa585a68e98f27d2d4fe60d7cde57bcf7fc",
+          "bytes": 9391,
+          "file": "glibc_2.39-0ubuntu8.12.dsc"
+        },
+        {
+          "sha256": "cc7cf38a3060a282011e83c946b6cec1aebe9b04e21e133449abe28340a710f6",
+          "bytes": 506308,
+          "file": "glibc_2.39-0ubuntu8.12.debian.tar.xz"
+        },
+        {
+          "sha256": "f77bd47cf8170c57365ae7bf86696c118adb3b120d3259c64c502d3dc1e2d926",
+          "bytes": 18520988,
+          "file": "glibc_2.39.orig.tar.xz"
+        }
+      ]
+    },
+    {
+      "source": "openssl",
+      "version": "3.0.13-0ubuntu3.18",
+      "pocket": "noble-security",
+      "directory": "pool/main/o/openssl",
+      "files": [
+        {
+          "sha256": "41357bbeb710374973860b34f260e89d9dbd9a1ba3f46e2e78051562635ef6cd",
+          "bytes": 230764,
+          "file": "openssl_3.0.13-0ubuntu3.18.debian.tar.xz"
+        },
+        {
+          "sha256": "88525753f79d3bec27d2fa7c66aa0b92b3aa9498dafd93d7cfa4b3780cdae313",
+          "bytes": 15294843,
+          "file": "openssl_3.0.13.orig.tar.gz"
+        },
+        {
+          "sha256": "cfececb74b9fda42437d811ae18541a29dc4fba956b0630003f20873a8637513",
+          "bytes": 2342,
+          "file": "openssl_3.0.13-0ubuntu3.18.dsc"
+        }
+      ]
+    }
+  ]
+}

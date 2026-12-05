@@ -1,0 +1,10 @@
+{
+  "namespace": "release-candidate",
+  "image": "moonoperator:0.1.4",
+  "running_image_id": "docker.io/library/import-2026-12-05@sha256:aa7ccf5bf8d77068770d3365e1b358fc067b00903f1c64141aebfef67625107d",
+  "operator_ready": true,
+  "moonapp_resources_applied": true,
+  "service_port_before": 8080,
+  "service_port_after": 8081,
+  "fixture_replicas": 0
+}

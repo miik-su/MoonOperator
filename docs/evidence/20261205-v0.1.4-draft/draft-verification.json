@@ -1,0 +1,68 @@
+{
+  "release_id": 470350618,
+  "tag_name": "v0.1.4",
+  "target_commitish": "50de46056f2e665b34c7e6af62af1e13c4875fa3",
+  "draft": true,
+  "published_at": null,
+  "html_url": "https://github.com/miik-su/MoonOperator/releases/tag/untagged-57343d54535e34880a59",
+  "workflow_run": 47525538003,
+  "downloaded_and_sha256_verified": true,
+  "assets": [
+    {
+      "name": "moonoperator-v0.1.4-linux-amd64-image.tar.gz",
+      "id": 836828644,
+      "size": 4126571,
+      "digest": "sha256:a316d245cfcadafd076cba14313e19aab3d8388d7f727a60ca210a95cd1954d5"
+    },
+    {
+      "name": "moonoperator-v0.1.4-linux-amd64-system-sources.tar",
+      "id": 836828860,
+      "size": 128778240,
+      "digest": "sha256:b4f39b917838db28db98ea8978e9be2dbd93c1e23bc9f429dbe2fe33a05370fc"
+    },
+    {
+      "name": "moonoperator-v0.1.4-project-runtime-sources.tar.gz",
+      "id": 836828746,
+      "size": 4231101,
+      "digest": "sha256:bef9fedb008e049f2da7b97f820b78a784ab42d2a658bb4088e1c38ad7807890"
+    },
+    {
+      "name": "release-manifest.json",
+      "id": 836829188,
+      "size": 1383,
+      "digest": "sha256:d9d0e37bf2b49246033e34dab85c86297df67c08f0d58a4b06ceade7e73d6090"
+    },
+    {
+      "name": "SHA256SUMS",
+      "id": 836829261,
+      "size": 433,
+      "digest": "sha256:d8af9da3799eceaab8a01031297ba2c66ea9f7b9793cf7fdc737579d8d2e3b2d"
+    }
+  ],
+  "retained_releases": [
+    {
+      "tag_name": "v0.1.3",
+      "id": 458201948,
+      "draft": true,
+      "published_at": null
+    },
+    {
+      "tag_name": "v0.1.2",
+      "id": 458153243,
+      "draft": false,
+      "published_at": "2026-11-25T13:28:46Z"
+    },
+    {
+      "tag_name": "v0.1.1",
+      "id": 457718025,
+      "draft": false,
+      "published_at": "2026-11-25T06:11:07Z"
+    },
+    {
+      "tag_name": "v0.1.0",
+      "id": 456769746,
+      "draft": false,
+      "published_at": "2026-11-24T13:01:26Z"
+    }
+  ]
+}

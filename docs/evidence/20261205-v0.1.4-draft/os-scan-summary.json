@@ -1,0 +1,96 @@
+{
+  "scan_scope": "Ubuntu 24.04 OS packages in the Linux amd64 distribution image",
+  "covered_packages": [
+    {
+      "Name": "ca-certificates",
+      "Version": "20261130ubuntu0.24.04.1",
+      "Release": null,
+      "Arch": "all"
+    },
+    {
+      "Name": "libc6",
+      "Version": "2.39",
+      "Release": "0ubuntu8.12",
+      "Arch": "amd64"
+    },
+    {
+      "Name": "libssl3t64",
+      "Version": "3.0.13",
+      "Release": "0ubuntu3.18",
+      "Arch": "amd64"
+    }
+  ],
+  "prior_openssl_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-107493",
+      "InstalledVersion": "3.0.13-0ubuntu3.16",
+      "FixedVersion": "3.0.13-0ubuntu3.18"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-107496",
+      "InstalledVersion": "3.0.13-0ubuntu3.16",
+      "FixedVersion": "3.0.13-0ubuntu3.18"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-121482",
+      "InstalledVersion": "3.0.13-0ubuntu3.16",
+      "FixedVersion": "3.0.13-0ubuntu3.18"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-84786",
+      "InstalledVersion": "3.0.13-0ubuntu3.16",
+      "FixedVersion": "3.0.13-0ubuntu3.18"
+    }
+  ],
+  "current_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-100290",
+      "PkgName": "libc6",
+      "Severity": "MEDIUM",
+      "InstalledVersion": "2.39-0ubuntu8.12",
+      "FixedVersion": null,
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-100290"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-115819",
+      "PkgName": "libc6",
+      "Severity": "MEDIUM",
+      "InstalledVersion": "2.39-0ubuntu8.12",
+      "FixedVersion": null,
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115819"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-121757",
+      "PkgName": "libc6",
+      "Severity": "MEDIUM",
+      "InstalledVersion": "2.39-0ubuntu8.12",
+      "FixedVersion": null,
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-121757"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-121758",
+      "PkgName": "libc6",
+      "Severity": "MEDIUM",
+      "InstalledVersion": "2.39-0ubuntu8.12",
+      "FixedVersion": null,
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-121758"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-124024",
+      "PkgName": "libc6",
+      "Severity": "MEDIUM",
+      "InstalledVersion": "2.39-0ubuntu8.12",
+      "FixedVersion": null,
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-124024"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-126765",
+      "PkgName": "libc6",
+      "Severity": "MEDIUM",
+      "InstalledVersion": "2.39-0ubuntu8.12",
+      "FixedVersion": null,
+      "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-126765"
+    }
+  ],
+  "workflow_run": 47525538003
+}

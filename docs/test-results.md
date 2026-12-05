@@ -9,6 +9,14 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## v0.1.4 镜像发布草稿 · 2026-12-05
+
+两台独立 Linux 构建机产出相同镜像 ID，重新加载的镜像在 Kind
+Kubernetes 1.37.0 通过 MoonApp 调谐。Ubuntu 签名索引验证了四组
+对应源码。更新 OpenSSL 后复扫未报告有可用补丁的系统包公告，仍有
+六项 glibc 中危发现。GitHub 草稿五个附件已实际下载并核对 SHA-256。
+[构建、集群、扫描与草稿原始记录](evidence/20261205-v0.1.4-draft/README.md)。
+
 ## v0.1.4 可选 WASM 运行时与模块归档 · 2026-12-05
 
 Wasmtime 50.0.3 的 OSV 检查报告 15 项公告。更新到 50.0.4 后，OSV
