@@ -9,6 +9,22 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## v0.1.4 可选 WASM 运行时与模块归档 · 2026-12-05
+
+Wasmtime 50.0.3 的 OSV 检查报告 15 项公告。更新到 50.0.4 后，OSV
+返回空列表，使用锁定 SHA-256 的 Linux 上游归档运行真实 WASM 测试通过。
+更新 Wasmtime 的提交 `6a412fd` 通过 Linux 原生测试 82/82 和 MoonBit 1.0 RC1 验证。
+[OSV 与原生检查](https://github.com/miik-su/MoonOperator/actions/runs/47495028121) ·
+[真实 WASM](https://github.com/miik-su/MoonOperator/actions/runs/47495028222) ·
+[Linux 原生全套](https://github.com/miik-su/MoonOperator/actions/runs/47495070803) ·
+[RC1](https://github.com/miik-su/MoonOperator/actions/runs/47495028241)。
+
+针对候选提交 `50de46056f2e665b34c7e6af62af1e13c4875fa3`，本机
+`moon run scripts/package-audit.mbtx` 校验了模块 ZIP 的 554 个路径、10 份
+通知材料和两份已解析的依赖许可证。该次归档 SHA-256 为
+`c3f22b181eedd7c9bbc075343da6e80c46502c625fda0d74084e5c43ddcab61c`。
+此记录对应本地打包，Mooncakes 公开版本为 0.1.3。
+
 ## MoonApp Service 命名与真实访问 · 2026-12-05
 
 三版 Kind 验证了 API 拒绝旧点号 Service 名称，以及修复后普通、点号、64 字符
