@@ -1,4 +1,4 @@
-# Unreleased
+# 0.1.4
 
 - MoonApp generates portable Service names for dotted, digit-prefixed and long
   names. Deployment names and existing short instance labels are preserved.
