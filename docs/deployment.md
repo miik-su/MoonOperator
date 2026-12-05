@@ -168,16 +168,17 @@ The strict acceptance workflow requires a reproducible release manifest with
 
 1. Set the version in `moon.mod` and refresh the source SBOM. Run the
    [independent Linux amd64 release workflow](https://github.com/miik-su/MoonOperator/actions/workflows/release-candidate.yml)
-   from the intended release ref. For `system_source_tag`, choose a published
-   release whose reviewed system source archive covers the same Ubuntu and
-   GCC source revisions. A revision change needs a matching signed source
-   archive before packaging can pass.
+   from the intended release ref. Leave `system_source_tag` empty to fetch
+   exact Ubuntu and GCC sources using the signed index at the Dockerfile's
+   pinned snapshot. To reuse a previously reviewed source archive, provide a
+   public release tag whose archive covers exactly the same source revisions.
 2. The comparison job requires the two clean builds to have the same image
    ID, layer digest, executable hash, module source digest and package
-   records. It checks the candidate archive hashes and the Kind result.
-   Packaging then verifies the system archive against GitHub metadata and the
-   signed Ubuntu index, checks the exact runtime and builder source versions,
-   and writes the three archives, release manifest and `SHA256SUMS` to the
+   records on runners with different Linux boot identifiers and source paths.
+   It requires the candidate archive hashes, Kind deployment and package scan
+   to pass. Packaging checks the Ubuntu archive signature and the exact runtime
+   and builder source versions. Reused archives also require a GitHub asset digest match.
+   The workflow writes the three archives, release manifest and `SHA256SUMS` to the
    `verified-release` artifact.
 3. Set `create_draft=true` to have the workflow upload and verify all five
    files in a draft targeting the tested commit. The default is a packaging

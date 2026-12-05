@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       system_source_tag:
-        description: Published release with the reviewed Ubuntu/GCC source archive
+        description: Optional published release with exactly matching Ubuntu/GCC sources
         type: string
-        required: true
+        required: false
       create_draft:
         description: Create or resume a GitHub draft after all checks pass
         type: boolean
@@ -128,6 +128,7 @@ jobs:
           /tmp/trivy image --timeout 3m --image-src docker --distro ubuntu/24.04 --scanners vuln --pkg-types os --list-all-pkgs --format json --output "$RUNNER_TEMP/receipt/trivy.json" "$image_id"
           jq -e '[.Results[] | select(.Class == "os-pkgs") | .Packages[].Name] | sort == ["ca-certificates","libc6","libssl3t64"]' "$RUNNER_TEMP/receipt/trivy.json"
           /tmp/trivy --version > "$RUNNER_TEMP/receipt/trivy-version.txt"
+          jq -e '[.Results[] | select(.Class == "os-pkgs") | .Vulnerabilities[]? | select((.FixedVersion // "") != "")] | length == 0' "$RUNNER_TEMP/receipt/trivy.json"
       - name: Remove the disposable cluster
         if: always() && matrix.builder == 'a'
         run: |
@@ -196,18 +197,29 @@ jobs:
           SYSTEM_SOURCE_TAG: ${{ inputs.system_source_tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$SYSTEM_SOURCE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir "$RUNNER_TEMP"/{system-input,system-output,release}
           input="$RUNNER_TEMP/system-input"
           output="$RUNNER_TEMP/system-output"
           receipt="candidate/release-evidence-a"
           version=$(jq -er '.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$receipt/image.json")
           test "$(jq -er .source_commit "$receipt/image.json")" = "$GITHUB_SHA"
-          name="moonoperator-$SYSTEM_SOURCE_TAG-linux-amd64-system-sources.tar"
-          digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$SYSTEM_SOURCE_TAG" | jq -er --arg name "$name" --arg tag "$SYSTEM_SOURCE_TAG" 'select(.draft == false and .tag_name == $tag) | [.assets[] | select(.name == $name and .state == "uploaded") | .digest] | select(length == 1) | .[0] | select(test("^sha256:[a-f0-9]{64}$"))')
-          curl --retry 3 --retry-all-errors --max-time 180 -fsSL "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$SYSTEM_SOURCE_TAG/$name" -o "$input/$name"
-          printf '%s  %s\n' "${digest#sha256:}" "$input/$name" | sha256sum --check --strict
-          tar -xf "$input/$name" -C "$input"
+          if [[ -n "$SYSTEM_SOURCE_TAG" ]]; then
+            [[ "$SYSTEM_SOURCE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            name="moonoperator-$SYSTEM_SOURCE_TAG-linux-amd64-system-sources.tar"
+            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$SYSTEM_SOURCE_TAG" | jq -er --arg name "$name" --arg tag "$SYSTEM_SOURCE_TAG" 'select(.draft == false and .tag_name == $tag) | [.assets[] | select(.name == $name and .state == "uploaded") | .digest] | select(length == 1) | .[0] | select(test("^sha256:[a-f0-9]{64}$"))')
+            curl --retry 3 --retry-all-errors --max-time 180 -fsSL "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$SYSTEM_SOURCE_TAG/$name" -o "$input/$name"
+            printf '%s  %s\n' "${digest#sha256:}" "$input/$name" | sha256sum --check --strict
+            tar -xf "$input/$name" -C "$input"
+            source_origin="$SYSTEM_SOURCE_TAG"
+          else
+            snapshot=$(sed -n 's/^ARG UBUNTU_SNAPSHOT=//p' Dockerfile)
+            [[ "$snapshot" =~ ^[0-9]{8}T[0-9]{6}Z$ ]]
+            snapshot_url="https://snapshot.ubuntu.com/ubuntu/$snapshot"
+            source_origin="$snapshot"
+            mkdir "$input/archive-auth"
+            curl --retry 2 --retry-all-errors --max-time 80 -fsSL "$snapshot_url/dists/noble-security/InRelease" -o "$input/archive-auth/noble-security.InRelease"
+            curl --retry 2 --retry-all-errors --max-time 80 -fsSL "$snapshot_url/dists/noble-security/main/source/Sources.xz" -o "$input/archive-auth/noble-security.Sources.xz"
+          fi
           gpgv --status-fd 1 --keyring /usr/share/keyrings/ubuntu-archive-keyring.gpg --output "$RUNNER_TEMP/Release" "$input/archive-auth/noble-security.InRelease" > "$RUNNER_TEMP/signature.txt"
           grep -q 'VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C ' "$RUNNER_TEMP/signature.txt"
           read -r index_sha index_size < <(awk 'length($1) == 64 && $3 == "main/source/Sources.xz" {print $1, $2}' "$RUNNER_TEMP/Release")
@@ -216,37 +228,66 @@ jobs:
           printf '%s  %s\n' "$index_sha" "$index" | sha256sum --check --strict
           xz -dc "$index" > "$RUNNER_TEMP/Sources"
           LC_ALL=C cut -f3,4 "$receipt/builder-packages.tsv" "$receipt/runtime-source-packages.tsv" | LC_ALL=C sort -u > "$RUNNER_TEMP/required-sources.tsv"
-          jq -er '.source_packages[] | [.source,.version] | @tsv' "$input/source-manifest.json" | LC_ALL=C sort > "$RUNNER_TEMP/manifest-sources.tsv"
-          diff -u "$RUNNER_TEMP/required-sources.tsv" "$RUNNER_TEMP/manifest-sources.tsv"
+          if [[ -n "$SYSTEM_SOURCE_TAG" ]]; then
+            jq -er '.source_packages[] | [.source,.version] | @tsv' "$input/source-manifest.json" | LC_ALL=C sort > "$RUNNER_TEMP/manifest-sources.tsv"
+            diff -u "$RUNNER_TEMP/required-sources.tsv" "$RUNNER_TEMP/manifest-sources.tsv"
+          fi
           while IFS=$'\t' read -r source source_version; do
             [[ "$source" =~ ^[a-z0-9][a-z0-9+.-]*$ ]]
-            awk -v "name=$source" -v "version=$source_version" '
+            awk -v name="$source" -v version="$source_version" '
               BEGIN { RS=""; FS="\n" }
               $1 == "Package: " name {
-                for (i=1; i<=NF; i++) if ($i == "Version: " version) {
-                  for (j=1; j<=NF; j++) if ($j == "Checksums-Sha256:") {
-                    for (k=j+1; k<=NF && $k ~ /^ /; k++) print substr($k, 2)
-                    found=1
-                    exit
-                  }
-                }
+                for (i=1; i<=NF; i++) if ($i == "Version: " version) { print; found=1; exit }
               }
               END { if (!found) exit 1 }
-            ' "$RUNNER_TEMP/Sources" | LC_ALL=C sort > "$RUNNER_TEMP/index-files"
-            jq -er --arg source "$source" '.source_packages[] | select(.source == $source) | .files[] | "\(.sha256) \(.bytes) \(.file)"' "$input/source-manifest.json" | LC_ALL=C sort > "$RUNNER_TEMP/manifest-files"
-            diff -u "$RUNNER_TEMP/index-files" "$RUNNER_TEMP/manifest-files"
+            ' "$RUNNER_TEMP/Sources" > "$RUNNER_TEMP/source-entry"
+            directory=$(sed -n 's/^Directory: //p' "$RUNNER_TEMP/source-entry")
+            [[ "$directory" =~ ^pool/main/[a-z0-9]+/[a-z0-9][a-z0-9+.-]*$ ]]
+            awk '
+              /^Checksums-Sha256:$/ { reading=1; next }
+              reading && /^ / { print substr($0, 2); next }
+              reading { exit }
+            ' "$RUNNER_TEMP/source-entry" | LC_ALL=C sort > "$RUNNER_TEMP/index-files"
+            test -s "$RUNNER_TEMP/index-files"
+            if [[ -n "$SYSTEM_SOURCE_TAG" ]]; then
+              jq -er --arg source "$source" '.source_packages[] | select(.source == $source) | .files[] | "\(.sha256) \(.bytes) \(.file)"' "$input/source-manifest.json" | LC_ALL=C sort > "$RUNNER_TEMP/manifest-files"
+              diff -u "$RUNNER_TEMP/index-files" "$RUNNER_TEMP/manifest-files"
+            else
+              mkdir "$input/$source"
+            fi
             mkdir "$output/$source"
             while read -r hash bytes file; do
-              [[ "$file" =~ ^[A-Za-z0-9][A-Za-z0-9.+_~-]*$ ]]
+              [[ "$hash" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$file" =~ ^[A-Za-z0-9][A-Za-z0-9.+_~-]*$ ]]
+              if [[ -z "$SYSTEM_SOURCE_TAG" ]]; then
+                for archive in https://archive.ubuntu.com/ubuntu https://security.ubuntu.com/ubuntu "$snapshot_url"; do
+                  if curl --retry 1 --max-time 90 -fsSL "$archive/$directory/$file" -o "$input/$source/$file"; then
+                    break
+                  fi
+                done
+              fi
               test -f "$input/$source/$file" && test ! -L "$input/$source/$file"
               test "$(stat -c %s "$input/$source/$file")" = "$bytes"
               printf '%s  %s\n' "$hash" "$input/$source/$file" | sha256sum --check --strict
               cp "$input/$source/$file" "$output/$source/"
             done < "$RUNNER_TEMP/index-files"
+            jq -Rn --arg source "$source" --arg version "$source_version" --arg dir "$directory" '
+              {source:$source,version:$version,pocket:"noble-security",directory:$dir,
+               files:[inputs | split(" ") | {sha256:.[0],bytes:(.[1]|tonumber),file:.[2]}]}
+            ' < "$RUNNER_TEMP/index-files" >> "$RUNNER_TEMP/source-entries.jsonl"
           done < "$RUNNER_TEMP/required-sources.tsv"
           mkdir "$output/archive-auth"
           cp "$input/archive-auth/noble-security.InRelease" "$index" "$output/archive-auth/"
-          cp "$input/source-manifest.json" "$output/"
+          if [[ -n "$SYSTEM_SOURCE_TAG" ]]; then
+            cp "$input/source-manifest.json" "$output/"
+          else
+            inrelease_sha=$(sha256sum "$input/archive-auth/noble-security.InRelease" | cut -d ' ' -f 1)
+            jq -s --arg snapshot "$snapshot" --arg inrelease_sha "$inrelease_sha" \
+              --arg index_sha "$index_sha" --argjson index_size "$index_size" '
+              {apt_snapshot:$snapshot,archive_fingerprint:"F6ECB3762474EDA9D21B7022871920D1991BC93C",
+               index:{pocket:"noble-security",inrelease_sha256:$inrelease_sha,sources_xz_sha256:$index_sha,sources_xz_bytes:$index_size},
+               source_packages:.}
+            ' "$RUNNER_TEMP/source-entries.jsonl" > "$output/source-manifest.json"
+          fi
           printf '# MoonOperator v%s system sources\n\nExact Ubuntu source packages and their signed index. See source-manifest.json.\nUnpack each .dsc with dpkg-source -x. Component licenses accompany the sources.\n' "$version" > "$output/README.md"
           epoch=$(jq -er .source_date_epoch "$receipt/image.json")
           tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner -cf "$RUNNER_TEMP/release/moonoperator-v$version-linux-amd64-system-sources.tar" -C "$output" .
@@ -255,7 +296,7 @@ jobs:
             sha256sum --check --strict payload-SHA256SUMS
             cp "moonoperator-v$version-linux-amd64-image.tar.gz" "moonoperator-v$version-project-runtime-sources.tar.gz" "$RUNNER_TEMP/release/"
           )
-          moon run scripts/assemble-release.mbtx -- "$receipt/image.json" "$RUNNER_TEMP/release" "$SYSTEM_SOURCE_TAG" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          moon run scripts/assemble-release.mbtx -- "$receipt/image.json" "$RUNNER_TEMP/release" "$source_origin" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           (cd "$RUNNER_TEMP/release" && sha256sum --check --strict SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

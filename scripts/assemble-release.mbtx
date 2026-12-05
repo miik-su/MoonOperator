@@ -28,7 +28,7 @@ async fn main {
   let args = @env.args()
   guard args.length() == 5 else {
     fail(
-      "usage: assemble-release.mbtx VERIFIED_IMAGE_JSON RELEASE_DIRECTORY SOURCE_TAG WORKFLOW_URL",
+      "usage: assemble-release.mbtx VERIFIED_IMAGE_JSON RELEASE_DIRECTORY SOURCE_ORIGIN WORKFLOW_URL",
     )
   }
   let image = @json.parse(@fs.read_file(args[1]).text())
@@ -63,7 +63,7 @@ async fn main {
     "independent_clean_linux_builds": 2,
     "image_and_layer_digests_match": true,
     "verified_archive_reload": true,
-    "system_source_tag": args[3],
+    "system_source_origin": args[3],
   }
   let manifest = release_dir + "release-manifest.json"
   @fs.write_file(manifest, image.stringify(indent=2) + "\n")
