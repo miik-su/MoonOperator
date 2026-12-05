@@ -24,7 +24,7 @@ release-status.md identify their exact source; historical data is not rewritten.
 | Windows native | Checked and built locally |
 | Linux | Native and WASM CI passed; see release-status.md for exact revisions |
 | Kubernetes / Kind | Kubernetes 1.35.8, 1.36.4 and 1.37.0 on amd64 with Calico 3.33.0 passed MoonApp lifecycle, authenticated client, RBAC, ownership admission and policy checks. [Evidence](evidence/20261128-kind-compatibility/README.md) |
-| Experimental WASM host | Current pin is Wasmtime 50.0.3. Dated guest and failure-path verification is linked from release-status.md |
+| Experimental WASM host | Current pin is Wasmtime 50.0.4. Dated guest and failure-path verification is linked from release-status.md |
 | HA / webhooks | Not implemented; single replica deployment contract |
 | Benchmarks / load | Fixed dataset and 10s fault probe, plus one-hour Linux synthetic and real Kind runs. RSS was measured in the Linux synthetic runs. [Evidence](evidence/20261128-soak-followup/README.md) |
 | Source archive / publication | Offline source ZIP and notice byte checks passed. Use the [Mooncakes module page](https://mooncakes.io/docs/miik-su/moonoperator) for available registry versions |

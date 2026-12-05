@@ -1,5 +1,7 @@
 # 0.1.4
 
+- Require Wasmtime 50.0.4 for the optional WASM host and verify its upstream archive SHA-256.
+
 - MoonApp generates portable Service names for dotted, digit-prefixed and long
   names. Deployment names and existing short instance labels are preserved.
 - Reconciliation checks both children for conflicts before writing, and
