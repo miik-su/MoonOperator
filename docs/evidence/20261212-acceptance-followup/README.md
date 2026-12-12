@@ -55,6 +55,18 @@ in its December 12 database, now one in glibc and three in OpenSSL. See the
 packaging rehearsal. The previous GitHub drafts and public releases remain
 available under their existing status and hashes.
 
+## Real API authentication
+
+The [three-version Kind workflow](https://github.com/miik-su/MoonOperator/actions/runs/48929125667)
+verified commit `90d7507` on Kubernetes 1.35.8, 1.36.4 and 1.37.0.
+In addition to in-cluster ServiceAccount authentication, both deployed JSON
+and YAML kubeconfigs accessed a real ConfigMap using the projected token via
+`tokenFile` and the Kubernetes CA. The probe confirmed the same object and
+resource version and retained the existing API access, watch and RBAC checks.
+See the [artifact receipts](auth-artifacts.json) and
+[1.35.8](auth-v1.35.8.json), [1.36.4](auth-v1.36.4.json) and
+[1.37.0](auth-v1.37.0.json) reports. Real token expiry remains unverified.
+
 ## Work in progress
 
 The [Windows start record](windows-soak-start.json) captures a sampled
@@ -66,4 +78,3 @@ Completed one-hour results are available in the [earlier soak
 record](../20261128-soak-followup/README.md). The two longer runs require their
 own completion reports. A [Cilium run](https://github.com/miik-su/MoonOperator/actions/runs/48929606453)
 exercises the same NetworkPolicy assertions on Kubernetes 1.36.4.
-Real authentication expiry remains outside the completed coverage.

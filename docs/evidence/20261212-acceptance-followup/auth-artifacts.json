@@ -1,0 +1,20 @@
+[
+  {
+    "name": "kind-acceptance-v1.37.0",
+    "id": 16597895197,
+    "digest": "sha256:65da6b4b93043c93323b0a28f8ef86b364d61662b154de5a7b59b3be7ab07a24",
+    "run": 48929125667
+  },
+  {
+    "name": "kind-acceptance-v1.35.8",
+    "id": 16597816255,
+    "digest": "sha256:f771ebaf64bb1494029757d95c75d8eea277bde1c3746fa00dd69fe797bf4a3c",
+    "run": 48929125667
+  },
+  {
+    "name": "kind-acceptance-v1.36.4",
+    "id": 16597786628,
+    "digest": "sha256:fa7bdaa300a90ff2ba21c8e462509eef75a003109218d1675b8ea9b56ba550c1",
+    "run": 48929125667
+  }
+]

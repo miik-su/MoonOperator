@@ -12,6 +12,7 @@
 ## 申报功能与镜像复核 · 2026-12-12
 
 数字开头的 MoonApp 已在三个 Kubernetes 版本通过真实 Service 验收。
+三版均通过 JSON/YAML kubeconfig、投射令牌文件及 CA 验证的真实 API 访问。
 v0.1.2 的公开镜像再次通过 SHA-256 校验、源码重建与 Kind 部署。
 新源码镜像已更新 glibc，两台独立构建机产出同一镜像 ID，Ubuntu
 签名源码打包演练通过。[实测、剩余扫描发现与长稳状态](evidence/20261212-acceptance-followup/README.md)。
