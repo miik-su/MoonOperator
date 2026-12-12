@@ -1,0 +1,23 @@
+[
+  {
+    "name": "moonapp-service-v1.36.4",
+    "id": 16597465816,
+    "digest": "sha256:0ccf74b699899282458e52a86c487c497dcf0d932ae56cd0cfae04ec8f915795",
+    "run": 48928720821,
+    "digit_service": "mo-1demo-ae9a84835000600c"
+  },
+  {
+    "name": "moonapp-service-v1.35.8",
+    "id": 16597222082,
+    "digest": "sha256:f0d1882f8cea55eac3610ea57a0ea2c93edb585eaec4368b3d27fb9a34df8eab",
+    "run": 48928720821,
+    "digit_service": "mo-1demo-ae9a84835000600c"
+  },
+  {
+    "name": "moonapp-service-v1.37.0",
+    "id": 16597112272,
+    "digest": "sha256:b735327344b1aa5b775ad076ab9a72583086e2ba70541ca705b884e6d256f6b6",
+    "run": 48928720821,
+    "digit_service": "mo-1demo-ae9a84835000600c"
+  }
+]

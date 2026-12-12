@@ -9,6 +9,13 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## 申报功能与镜像复核 · 2026-12-12
+
+数字开头的 MoonApp 已在三个 Kubernetes 版本通过真实 Service 验收。
+v0.1.2 的公开镜像再次通过 SHA-256 校验、源码重建与 Kind 部署。
+新源码镜像已更新 glibc，两台独立构建机产出同一镜像 ID，Ubuntu
+签名源码打包演练通过。[实测、剩余扫描发现与长稳状态](evidence/20261212-acceptance-followup/README.md)。
+
 ## v0.1.4 镜像发布草稿 · 2026-12-05
 
 两台独立 Linux 构建机产出相同镜像 ID，重新加载的镜像在 Kind

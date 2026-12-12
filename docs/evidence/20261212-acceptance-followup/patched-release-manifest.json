@@ -1,0 +1,36 @@
+{
+  "version": "0.1.4",
+  "source_commit": "9bc372cfa486f9758a271d51c515e1ab34e4bf23",
+  "source_date_epoch": 1797048414,
+  "platform": "linux/amd64",
+  "image_id": "sha256:f1d2d0af7c97069f3cb811cb4ddf2a9013e001dc352e4c43d9ffe018668c3567",
+  "created": "2026-12-12T04:06:54Z",
+  "filesystem_layers": [
+    "sha256:829a6b8b7dc278142f7489cfbd444248737d4fdcf5ebe93669f27ec5c7b59cf2"
+  ],
+  "runtime_user": "65532:65532",
+  "executable_sha256": "1f4745ad49e3169c394ac19291dae20b2aeb026df615fbb73231b19635781b31",
+  "tag": "v0.1.4",
+  "image_tag": "moonoperator:0.1.4",
+  "assets": {
+    "moonoperator-v0.1.4-linux-amd64-image.tar.gz": {
+      "bytes": "4125354",
+      "sha256": "05dfaf5416057062a44d9f9234c27308827bce66bae66b59b78992119261ca7b"
+    },
+    "moonoperator-v0.1.4-project-runtime-sources.tar.gz": {
+      "bytes": "4249879",
+      "sha256": "32ea85220181d4cd857806b123918cc4217e02bdca04c9eca6b3a7e2ac1e8d0c"
+    },
+    "moonoperator-v0.1.4-linux-amd64-system-sources.tar": {
+      "bytes": "128798720",
+      "sha256": "d0b9443bb17d2f9f6eca0000e7272998ff757df6c9e74c85839721098e21a662"
+    }
+  },
+  "validation": {
+    "workflow": "https://github.com/miik-su/MoonOperator/actions/runs/48928941043",
+    "independent_clean_linux_builds": 2,
+    "image_and_layer_digests_match": true,
+    "verified_archive_reload": true,
+    "system_source_origin": "20261212T000000Z"
+  }
+}

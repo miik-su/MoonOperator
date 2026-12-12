@@ -1,0 +1,47 @@
+{
+  "run": 48928941043,
+  "artifacts": [
+    {
+      "name": "release-evidence-a",
+      "id": 16596668763,
+      "digest": "sha256:b89c9a0dcd5db99aaa130a44654a8ad116e3659ccfa9b550d294cd71c819e51c",
+      "run": 48928941043
+    },
+    {
+      "name": "release-evidence-b",
+      "id": 16596363833,
+      "digest": "sha256:3c70da8077703fbe6fe7d1e05a77feb2c08c6473002ce5d775cb82e4ad3987d6",
+      "run": 48928941043
+    }
+  ],
+  "current_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-121757",
+      "PkgName": "libc6",
+      "InstalledVersion": "2.39-0ubuntu8.13",
+      "Severity": "MEDIUM",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-120666",
+      "PkgName": "libssl3t64",
+      "InstalledVersion": "3.0.13-0ubuntu3.18",
+      "Severity": "MEDIUM",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-121481",
+      "PkgName": "libssl3t64",
+      "InstalledVersion": "3.0.13-0ubuntu3.18",
+      "Severity": "MEDIUM",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-95690",
+      "PkgName": "libssl3t64",
+      "InstalledVersion": "3.0.13-0ubuntu3.18",
+      "Severity": "MEDIUM",
+      "FixedVersion": null
+    }
+  ]
+}
