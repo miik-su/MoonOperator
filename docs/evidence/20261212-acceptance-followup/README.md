@@ -12,6 +12,17 @@ passed 82/82 at `6a412fd`. The public Mooncakes registry still reports
 `miik-su/moonoperator@0.1.3` with Apache-2.0 and matches the
 [independent consumer record](../20261128-mooncakes/README.md).
 
+| Capability | Checked implementation and targeted evidence |
+| --- | --- |
+| Resource registration and dynamic API | [Registry tests](../../../core/resource_test.mbt) and [real API probe](../../../tests/cluster_client/main.mbt) |
+| LIST/WATCH and version recovery | [Expired-version recovery](../../../runtime/recovery_test.mbt) and [framing and input checks](../../../watch/adversarial_test.mbt) |
+| Bounded cache and queue | [Cache budgets](../../../cache/budget_test.mbt), [queue capacity](../../../queue/capacity_test.mbt) and [delayed heap behavior](../../../queue/heap_test.mbt) |
+| Controller scheduling and reconciliation | [Deadline](../../../controller/deadline_test.mbt) and [requeue](../../../controller/timing_test.mbt) tests; workers are cooperative tasks in one process, and successful MoonApp reconciliation schedules another check in 30 seconds |
+| CRD, RBAC and lifecycle | [CRD schema](../../../crd/schema_test.mbt), [RBAC rules](../../../rbac/rbac_test.mbt), [owner references](../../../core/ownership_test.mbt) and [finalizer failure paths](../../../controller/finalizer_test.mbt) |
+| MoonApp example | Service and lifecycle evidence below, including resource ownership and generation-aware status |
+| Safety and observability | [Health](../../../observability/health_test.mbt), [metrics](../../../observability/metrics_test.mbt), [safe event logs](../../../controller/logging_test.mbt) and the [single-replica scope](../../project-scope.md) |
+| Scalar WASM host | [Current real-Wasmtime CI](https://github.com/miik-su/MoonOperator/actions/runs/48929603028) and [host limits](../../project-scope.md) |
+
 ## MoonApp and published image
 
 The [focused Service workflow](https://github.com/miik-su/MoonOperator/actions/runs/48928720821)
@@ -67,6 +78,18 @@ See the [artifact receipts](auth-artifacts.json) and
 [1.35.8](auth-v1.35.8.json), [1.36.4](auth-v1.36.4.json) and
 [1.37.0](auth-v1.37.0.json) reports. Real token expiry remains unverified.
 
+## NetworkPolicy on a second CNI
+
+The [successful Cilium rerun](https://github.com/miik-su/MoonOperator/actions/runs/48930398451/job/150490988305)
+tested Cilium 1.20.5 on [Kubernetes 1.36.4](cilium-kind-version.json).
+The first run hit the shorter wait window. With a bounded 45-second window
+per assertion, the same probe and target verified initial access, denial
+after removing each required label, and access recovery after restoring each
+label. The first observed denial arrived around 35 seconds after the initial
+allow checkpoint. This is a convergence observation for that run.
+See the [NetworkPolicy report](cilium-network-policy-report.json) and
+[artifact receipt](cilium-artifact.json).
+
 ## Work in progress
 
 The [Windows start record](windows-soak-start.json) captures a sampled
@@ -76,5 +99,4 @@ The Windows probe cannot provide Linux process RSS. The
 uses Kubernetes 1.37.0, Calico and process RSS/peak RSS sampling.
 Completed one-hour results are available in the [earlier soak
 record](../20261128-soak-followup/README.md). The two longer runs require their
-own completion reports. A [Cilium run](https://github.com/miik-su/MoonOperator/actions/runs/48929606453)
-exercises the same NetworkPolicy assertions on Kubernetes 1.36.4.
+own completion reports.

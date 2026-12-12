@@ -30,7 +30,7 @@ release-status.md identify their exact source; historical data is not rewritten.
 | Source archive / publication | Offline source ZIP and notice byte checks passed. Use the [Mooncakes module page](https://mooncakes.io/docs/miik-su/moonoperator) for available registry versions |
 | Follow-up security review | Redacted Resource debug, explicit finalizer results, scoped ownership/adoption, mandatory watch RVs, typed capacity failure policy, bounded file/LIST reads and API type validation verified by focused regressions |
 | Container delivery | Linux amd64 v0.1.2 public assets verified and the image rebuilt and deployed to Kind 1.37.0. The [release record](evidence/20261125-v0.1.2/README.md) identifies the exact artifact and scan coverage. The [November 21 OS scan](evidence/20261121-container/README.md) applies to an earlier, different image |
-| Diagnostics ingress | Loopback default. Pod interface acceptance verified Calico 3.33.0 allow/deny/recovery on Kubernetes 1.35.8, 1.36.4 and 1.37.0. Other CNIs are unverified |
+| Diagnostics ingress | Loopback default. Pod interface acceptance verified allow/deny/recovery with Calico 3.33.0 on Kubernetes 1.35.8, 1.36.4 and 1.37.0, and with Cilium 1.20.5 on Kubernetes 1.36.4. [Cilium evidence](evidence/20261212-acceptance-followup/README.md#networkpolicy-on-a-second-cni) |
 | Independent library consumer | Public API example passed from the checkout and from an independent module installed from Mooncakes 0.1.3. [Registry install and run](evidence/20261128-mooncakes/README.md) |
 | macOS / other Kubernetes versions | Not verified; compilation or interface similarity is not runtime compatibility evidence |
 
