@@ -1,0 +1,42 @@
+name: Pinned Ubuntu native release builder
+description: Install and verify the compiler and glibc revisions in the signed Ubuntu snapshot
+inputs:
+  snapshot:
+    description: Ubuntu archive snapshot timestamp
+    required: true
+  gcc:
+    description: Ubuntu gcc-13 package revision
+    required: true
+  glibc:
+    description: Ubuntu libc6 package revision
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SNAPSHOT: ${{ inputs.snapshot }}
+        GCC_VERSION: ${{ inputs.gcc }}
+        GLIBC_VERSION: ${{ inputs.glibc }}
+      run: |
+        [[ "$SNAPSHOT" =~ ^[0-9]{8}T[0-9]{6}Z$ ]]
+        [[ "$GCC_VERSION" =~ ^13\.3\.0-[0-9a-z.+~]+$ ]]
+        [[ "$GLIBC_VERSION" =~ ^2\.39-[0-9a-z.+~]+$ ]]
+        test "$(uname -m)" = x86_64
+        pins=("gcc-13=$GCC_VERSION" "libgcc-13-dev=$GCC_VERSION" "libc6-dev=$GLIBC_VERSION")
+        matches() {
+          local pin
+          for pin in "${pins[@]}"; do
+            test "$(dpkg-query -W -f='${Version}' "${pin%%=*}")" = "${pin#*=}" || return 1
+          done
+        }
+        if ! matches; then
+          source_list=$(mktemp "$RUNNER_TEMP/moonoperator-builder.XXXXXX.list")
+          printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://snapshot.ubuntu.com/ubuntu/%s/ noble-security main\n' "$SNAPSHOT" > "$source_list"
+          apt_options=(-o "Dir::Etc::sourcelist=$source_list" -o Dir::Etc::sourceparts=- -o Acquire::Retries=3)
+          sudo apt-get "${apt_options[@]}" update
+          sudo apt-get "${apt_options[@]}" install -y --allow-downgrades --no-install-recommends \
+            "${pins[@]}" "libc6=$GLIBC_VERSION" "libc-bin=$GLIBC_VERSION" "libc-dev-bin=$GLIBC_VERSION"
+        fi
+        matches
+        test "$(gcc -dumpfullversion)" = 13.3.0

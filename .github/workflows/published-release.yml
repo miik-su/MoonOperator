@@ -86,6 +86,22 @@ jobs:
             dpkg-source -x "${dsc[0]}" "$RUNNER_TEMP/unpacked/$name" > "$RUNNER_TEMP/$name.log" 2>&1 || { tail -40 "$RUNNER_TEMP/$name.log"; exit 1; }
             printf '%s: unpacked\n' "$name" | tee -a "$RUNNER_TEMP/report/system-unpack.txt"
           done
+      - name: Read the verified Ubuntu builder versions
+        id: builder
+        working-directory: ${{ runner.temp }}/system
+        run: |
+          printf 'snapshot=%s\n' "$(jq -er '.apt_snapshot | select(test("^[0-9]{8}T[0-9]{6}Z$"))' source-manifest.json)" >> "$GITHUB_OUTPUT"
+          for pair in gcc:gcc-13 glibc:glibc; do
+            name=${pair%%:*}
+            source=${pair#*:}
+            version=$(jq -er --arg source "$source" '.source_packages[] | select(.source == $source) | .version | select(test("^[0-9a-z.+~-]+$"))' source-manifest.json)
+            printf '%s=%s\n' "$name" "$version" >> "$GITHUB_OUTPUT"
+          done
+      - uses: ./.acceptance-harness/.github/actions/setup-release-builder
+        with:
+          snapshot: ${{ steps.builder.outputs.snapshot }}
+          gcc: ${{ steps.builder.outputs.gcc }}
+          glibc: ${{ steps.builder.outputs.glibc }}
       - name: Rebuild from extracted MoonBit sources
         working-directory: ${{ runner.temp }}/source
         run: |
