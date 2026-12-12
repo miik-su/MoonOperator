@@ -198,7 +198,13 @@ or restricted YAML kubeconfig file for HTTPS
 bearer authentication (`MOONOPERATOR_KUBECONFIG_JSON` remains an alias). Relative
 CA/tokenFile paths resolve against that file. In-cluster ServiceAccount config
 is selected via `KUBERNETES_SERVICE_HOST/PORT`; mounted tokens are reread per
-request. YAML aliases/custom tags/duplicate keys, exec auth, client certificates
+request. The [real expiry probe](docs/evidence/20261212-acceptance-followup/README.md#projected-token-expiry)
+on Kubernetes 1.37.0 observed HTTP 401 with the old token and a successful
+GET using the same client after file replacement. Callers decide whether to
+retry a failed operation. To reproduce, enable `token-expiry` in the
+[manual Kind workflow](https://github.com/miik-su/MoonOperator/actions/workflows/kind.yml).
+
+YAML aliases/custom tags/duplicate keys, exec auth, client certificates
 and embedded CA data are unsupported. TLS verification cannot be disabled.
 
 Diagnostics default to `127.0.0.1:8080/healthz`, `/readyz`, `/metrics`; readiness

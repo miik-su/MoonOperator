@@ -10,7 +10,7 @@ release-status.md identify their exact source; historical data is not rewritten.
 | CRUD/status client | Fake CRUD and status tests; the Kind client probe verifies real create/read/update/delete, stale-update conflict and denied namespace access |
 | PATCH / multi-page LIST against real API | Verified in Kind Client probe, including omitted item TypeMeta and conflicts |
 | HTTP | Verified against real loopback socket, including bearer header |
-| HTTPS/custom CA/token rotation | Real Kind CA/token; loopback rotation after simulated 401; Linux unrelated-CA and wrong-hostname rejection passed; real JWT expiry remains untested |
+| HTTPS/custom CA/token rotation | Real Kind CA/token; loopback rotation after simulated 401; Linux unrelated-CA and wrong-hostname rejection passed; [real projected token expiry](evidence/20261212-acceptance-followup/README.md#projected-token-expiry) returned 401 on Kind 1.37.0 and the same client recovered on the next GET with the new file |
 | JSON/YAML kubeconfig / in-cluster | Both kubeconfig formats with a projected `tokenFile` and CA file passed real API access on Kubernetes 1.35.8, 1.36.4 and 1.37.0. Relative paths and duplicate/alias rejection have native tests. [Evidence](evidence/20261212-acceptance-followup/README.md#real-api-authentication) |
 | Watch byte framing / 410 state | Verified: split UTF-8/event tests |
 | Informer reconnect / relist runtime | Scope and bookmark checks with synthetic fixtures; injected 410/403 and startup backpressure; real MoonApp restart recovery |

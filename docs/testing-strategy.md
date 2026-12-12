@@ -39,6 +39,13 @@ workflow's manual `soak-seconds` input adds a live Kubernetes 1.37.0 check.
 The [allocator comparison and live result](evidence/20261128-soak-followup/README.md)
 record the tested workload and measurements.
 
+In the manual Kind workflow select `token-expiry` for the Kubernetes 1.37.0
+job. Allow an extra 10–15 minutes. In `cluster-client-report.json`, check
+`token_expiry.expired_status` equals 401 and `projection_changed`,
+`same_client_recovered` and `same_resource_version` are true. A null
+`token_expiry` means the optional probe did not run. The acceptance Pod
+uses its own projected token and memory volume. No external token is required.
+
 The maintenance fault suite adds runtime/model_test.mbt, controller/storm_test.mbt,
 observability/metrics_test.mbt and crd/generator_test.mbt. They verify final data,
 write counts, preservation on failure and cumulative metric semantics rather
