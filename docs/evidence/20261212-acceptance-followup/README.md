@@ -76,7 +76,28 @@ and YAML kubeconfigs accessed a real ConfigMap using the projected token via
 resource version and retained the existing API access, watch and RBAC checks.
 See the [artifact receipts](auth-artifacts.json) and
 [1.35.8](auth-v1.35.8.json), [1.36.4](auth-v1.36.4.json) and
-[1.37.0](auth-v1.37.0.json) reports. Real token expiry remains unverified.
+[1.37.0](auth-v1.37.0.json) reports.
+
+## Projected token expiry
+
+[Kind job 150612205977](https://github.com/miik-su/MoonOperator/actions/runs/48968032348/job/150612205977)
+ran the [expiry probe](../../../tests/cluster_client/expiry.mbt) at `d822576`
+on Kubernetes 1.37.0. The probe requested a 600-second projected ServiceAccount
+token. It copied that credential to a Pod-local memory volume so that kubelet
+rotation could not mask rejection of the old credential. A TLS-verified GET
+succeeded initially. After waiting 600 seconds the probe polled every five
+seconds and observed HTTP 401 at 660,224 ms from the start of the first GET.
+The projected file had changed. After copying its new contents to the same
+path, the same client read the same ConfigMap key and resourceVersion.
+[Raw response summary](token-expiry-v1.37.0.json) · [verified archive](token-expiry-artifact.json).
+
+This measures the first observed rejection in one run. It does not establish
+a fixed server grace period. The caller issued a new GET after the 401.
+No automatic replay of failed writes, active watch renewal or OIDC refresh
+was tested. The other two matrix jobs ran ordinary authentication only.
+The Windows native transport suite passed 12/12 and the
+[default Kind matrix](https://github.com/miik-su/MoonOperator/actions/runs/48967998380)
+passed with the optional probe disabled.
 
 ## NetworkPolicy on a second CNI
 

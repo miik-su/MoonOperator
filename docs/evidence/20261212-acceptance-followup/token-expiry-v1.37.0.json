@@ -1,0 +1,1 @@
+{"real_api_crud_patch_paginate_conflict_forbidden_watch":true,"service_account":"moonoperator-probe","tls_verified":true,"token_expiry":{"expiration_seconds":600,"denial_elapsed_ms":"660224","expired_status":401,"projection_changed":true,"same_client_recovered":true,"same_resource_version":true},"kubeconfig_json_and_yaml_token_file":true}

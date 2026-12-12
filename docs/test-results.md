@@ -9,6 +9,13 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## 真实投射令牌过期与续用 · 2026-12-12
+
+在 Kubernetes 1.37.0 中，首次 GET 成功。保留的旧令牌在 660,224 ms 时收到
+HTTP 401。确认 kubelet 已轮换投射令牌后，将新值写到同一路径，同一客户端
+再次 GET 成功，对象键与资源版本一致。仅验证后续请求重读令牌文件。
+[实测记录](evidence/20261212-acceptance-followup/README.md#projected-token-expiry)。
+
 ## 真实 Kind 两小时长稳 · 2026-12-12
 
 Kubernetes 1.37.0 上完成 120 次交替扩缩容检查，末次时间为 7,200,589 ms。
