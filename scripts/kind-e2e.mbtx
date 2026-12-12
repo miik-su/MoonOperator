@@ -30,6 +30,20 @@ async fn replicas(expected : Double) -> Unit {
   }
 }
 
+fn process_memory_kib(status : String, field_name : String) -> Int raise {
+  for line in status.split("\n") {
+    if line.strip_prefix(field_name + ":") is Some(value) &&
+      value.trim().strip_suffix(" kB") is Some(size) {
+      guard @json.parse(size.to_owned()) is Number(n, ..) &&
+        n == n.floor() && n > 0.0 && n <= 2147483647.0 else {
+        fail("invalid operator memory sample: " + field_name)
+      }
+      return n.to_int()
+    }
+  }
+  fail("missing operator memory sample: " + field_name)
+}
+
 async fn soak(seconds : Int, external : Json) -> Unit {
   let started = @async.now()
   let mut pod_uid : Json = Json::null()
@@ -59,11 +73,18 @@ async fn soak(seconds : Int, external : Json) -> Unit {
     guard field(field(pod, "status"), "containerStatuses") is Array([container]) else { fail("missing operator container status") }
     assert_eq(field(container, "ready"), Json::boolean(true))
     assert_eq(field(container, "restartCount"), Json::number(0.0))
+    let reconcile_ms = @async.now() - before
+    guard field(field(pod, "metadata"), "name") is String(pod_name) else { fail("operator Pod name missing") }
+    let memory = kubectl(["exec", "pod/" + pod_name, "--", "/bin/cat", "/proc/1/status"])
+    let rss = process_memory_kib(memory, "VmRSS")
+    let peak = process_memory_kib(memory, "VmHWM")
+    assert_true(peak >= rss)
     let elapsed = @async.now() - started
-    samples.push({ "elapsed_ms": elapsed, "reconcile_check_ms": @async.now() - before, "replicas": desired, "observed_generation": generation, "operator_restarts": 0 })
+    samples.push({ "elapsed_ms": elapsed, "reconcile_check_ms": reconcile_ms, "replicas": desired, "observed_generation": generation, "operator_restarts": 0, "operator_rss_kib": rss, "operator_peak_rss_kib": peak })
     let remaining = seconds.to_int64() * 1000L - elapsed
     let report : Json = { "completed": remaining <= 0L, "target_seconds": seconds, "operator_pod_uid": pod_uid, "samples": samples }
     @fs.write_file("kind-soak-report.json", report.stringify(indent=2))
+    println("Kind soak: \{elapsed} ms, RSS \{rss} KiB, peak \{peak} KiB")
     if remaining <= 0L { break }
     @async.sleep(if remaining < 60000L { remaining.to_int() } else { 60000 })
   }
@@ -108,7 +129,7 @@ async fn service_acceptance() -> Unit {
   ignore(kubectl(["apply", "-f", "-"], input=probe.stringify()))
   ignore(kubectl(["wait", "--for=condition=Ready", "pod/service-access-probe", "--timeout=90s"]))
   let records : Array[Json] = []
-  for name in ["demo-app", "demo.app", "a".repeat(64)] {
+  for name in ["demo-app", "demo.app", "1demo", "a".repeat(64)] {
     let app : Json = {
       "apiVersion": "moonoperator.dev/v1", "kind": "MoonApp", "metadata": { "name": name },
       "spec": { "image": image, "replicas": 1, "port": 8080 },
@@ -118,7 +139,11 @@ async fn service_acceptance() -> Unit {
     let object = @json.parse(kubectl(["get", "moonapp/" + name, "-o", "json"]))
     let owner_uid = field(field(object, "metadata"), "uid")
     guard field(field(object, "status"), "serviceName") is String(service_name) else { fail("MoonApp Service name missing from status") }
-    if name == "demo-app" { assert_eq(service_name, name) }
+    if name == "demo-app" {
+      assert_eq(service_name, name)
+    } else {
+      assert_true(service_name.has_prefix("mo-"))
+    }
     assert_true(service_name.length() <= 63 && !service_name.contains("."))
     let deployment = @json.parse(kubectl(["get", "deployment/" + name, "-o", "json"]))
     let service = @json.parse(kubectl(["get", "service/" + service_name, "-o", "json"]))
@@ -174,8 +199,8 @@ async fn main {
   let services_only = args.length() == 3 && args[2] == "services"
   let soak_seconds = if args.length() == 3 && !services_only {
     match @json.parse(args[2]) {
-      Number(n, ..) if n == n.floor() && n >= 0.0 && n <= 3600.0 => n.to_int()
-      _ => fail("soak duration must be 0..3600 seconds")
+      Number(n, ..) if n == n.floor() && n >= 0.0 && n <= 7200.0 => n.to_int()
+      _ => fail("soak duration must be 0..7200 seconds")
     }
   } else { 0 }
   let ns : Json = { "apiVersion": "v1", "kind": "Namespace", "metadata": { "name": "moonoperator-e2e" } }

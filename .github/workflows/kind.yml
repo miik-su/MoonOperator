@@ -10,14 +10,14 @@ on:
       soak-seconds:
         description: Live MoonApp soak on Kubernetes 1.37.0
         type: choice
-        options: ['0', '60', '3600']
+        options: ['0', '60', '3600', '7200']
         default: '0'
 permissions:
   contents: read
 jobs:
   moonapp:
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.soak-seconds == '3600' && matrix.kubernetes == 'v1.37.0') && 90 || 30 }}
+    timeout-minutes: ${{ (matrix.kubernetes == 'v1.37.0' && inputs.soak-seconds == '7200') && 150 || (matrix.kubernetes == 'v1.37.0' && inputs.soak-seconds == '3600') && 90 || 30 }}
     defaults:
       run:
         shell: bash
