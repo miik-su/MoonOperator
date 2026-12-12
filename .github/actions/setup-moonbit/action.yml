@@ -37,8 +37,9 @@ runs:
         echo "$sdk/bin" >> "$GITHUB_PATH"
         echo "MOON_TOOLCHAIN_ROOT=$sdk" >> "$GITHUB_ENV"
     - shell: bash
-      run: sudo apt-get update
-    - shell: bash
-      run: sudo apt-get install -y libssl-dev unzip
+      run: |
+        apt_options=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3)
+        sudo apt-get "${apt_options[@]}" update
+        sudo apt-get "${apt_options[@]}" install -y libssl-dev unzip
     - shell: bash
       run: moon update
