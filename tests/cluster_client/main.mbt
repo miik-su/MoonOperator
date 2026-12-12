@@ -36,6 +36,14 @@ async fn run_probe() -> Unit {
   }
   let first = client.get(kind, ns, "client-probe-a")
   println("client-probe: create/get passed")
+  for filename in ["json", "yaml"] {
+    let kubeconfig = @transport.Config::load_kubeconfig(
+      "/etc/moonoperator-probe/kubeconfig." + filename,
+    )
+    let actual = kubeconfig.client().get(kind, ns, "client-probe-a")
+    assert_eq(actual.key(), first.key())
+    assert_eq(actual.resource_version(), first.resource_version())
+  }
   let updated = client.update(
     kind,
     first.with_field("data", { "updated": "value" }),
@@ -132,6 +140,7 @@ async fn run_probe() -> Unit {
     "real_api_crud_patch_paginate_conflict_forbidden_watch": true,
     "service_account": "moonoperator-probe",
     "tls_verified": true,
+    "kubeconfig_json_and_yaml_token_file": true,
   }
   println(report.stringify())
 }

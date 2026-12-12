@@ -233,11 +233,27 @@ async fn main {
   assert_true(rejected.exit_code() != 0)
   assert_true(rejected.stderr().contains("image"))
   assert_true(rejected.stderr().contains("at least") || rejected.stderr().contains("Too short"))
+  // The mounted files contain paths to projected credentials, never credentials.
+  let ca = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+  let token = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+  let kubeconfig : Json = {
+    "apiVersion": "v1", "kind": "Config", "current-context": "probe",
+    "contexts": [{ "name": "probe", "context": { "cluster": "cluster", "user": "probe" } }],
+    "clusters": [{ "name": "cluster", "cluster": { "server": "https://kubernetes.default.svc", "certificate-authority": ca } }],
+    "users": [{ "name": "probe", "user": { "tokenFile": token } }],
+  }
+  let yaml = [
+    "apiVersion: v1", "kind: Config", "current-context: probe",
+    "contexts:", "  - name: probe", "    context:", "      cluster: cluster", "      user: probe",
+    "clusters:", "  - name: cluster", "    cluster:", "      server: https://kubernetes.default.svc", "      certificate-authority: " + ca,
+    "users:", "  - name: probe", "    user:", "      tokenFile: " + token,
+  ].join("\n") + "\n"
   let probe : Json = { "apiVersion": "v1", "kind": "List", "items": [
     { "apiVersion": "v1", "kind": "ServiceAccount", "metadata": { "name": "moonoperator-probe", "namespace": "moonoperator-e2e" } },
+    { "apiVersion": "v1", "kind": "ConfigMap", "metadata": { "name": "moonoperator-probe-config", "namespace": "moonoperator-e2e" }, "data": { "kubeconfig.json": kubeconfig.stringify(), "kubeconfig.yaml": yaml } },
     { "apiVersion": "rbac.authorization.k8s.io/v1", "kind": "Role", "metadata": { "name": "moonoperator-probe", "namespace": "moonoperator-e2e" }, "rules": [{ "apiGroups": [""], "resources": ["configmaps"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] }] },
     { "apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding", "metadata": { "name": "moonoperator-probe", "namespace": "moonoperator-e2e" }, "subjects": [{ "kind": "ServiceAccount", "name": "moonoperator-probe", "namespace": "moonoperator-e2e" }], "roleRef": { "apiGroup": "rbac.authorization.k8s.io", "kind": "Role", "name": "moonoperator-probe" } },
-    { "apiVersion": "v1", "kind": "Pod", "metadata": { "name": "client-probe", "namespace": "moonoperator-e2e" }, "spec": { "serviceAccountName": "moonoperator-probe", "restartPolicy": "Never", "containers": [{ "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never", "command": ["/usr/local/bin/client-probe"] }] } },
+    { "apiVersion": "v1", "kind": "Pod", "metadata": { "name": "client-probe", "namespace": "moonoperator-e2e" }, "spec": { "serviceAccountName": "moonoperator-probe", "restartPolicy": "Never", "volumes": [{ "name": "kubeconfig", "configMap": { "name": "moonoperator-probe-config" } }], "containers": [{ "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never", "command": ["/usr/local/bin/client-probe"], "volumeMounts": [{ "name": "kubeconfig", "mountPath": "/etc/moonoperator-probe", "readOnly": true }] }] } },
   ] }
   ignore(kubectl(["apply", "-f", "-"], input=probe.stringify()))
   ignore(kubectl(["wait", "--for=jsonpath={.status.phase}=Succeeded", "pod/client-probe", "--timeout=90s"]))
@@ -247,6 +263,7 @@ async fn main {
     if line.trim().has_prefix("{") { parsed_report = @json.parse(line) }
   }
   assert_eq(field(parsed_report, "real_api_crud_patch_paginate_conflict_forbidden_watch"), Json::boolean(true))
+  assert_eq(field(parsed_report, "kubeconfig_json_and_yaml_token_file"), Json::boolean(true))
   @fs.write_file("cluster-client-report.json", parsed_report.stringify())
   let adoption_reports : Array[Json] = []
   for (mode, name) in [("deny", "adoption-denied"), ("allow", "adoption-allowed")] {
