@@ -125,7 +125,7 @@ independent Ubuntu 24.04 runners produced identical image IDs and layer
 digests. The released archive passed the focused Kind deployment check.
 See the [v0.1.1 release evidence](evidence/20261125-v0.1.1/README.md).
 
-Remaining work for broader support includes 24-hour and real-cluster soak,
+Remaining work for broader support includes real-cluster runs beyond two hours,
 memory investigation and additional Kubernetes/CNI/auth matrices. The module namespace is
 `miik-su/moonoperator`, migrated from `mik1e80/moonoperator` on November 14.
 Internal imports, generated interfaces and the current source SBOM use the new

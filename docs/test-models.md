@@ -30,5 +30,6 @@ Archived reports may use shorter filenames, with original artifact IDs and diges
 listed alongside them. A previous green run does not imply a newer commit
 was retested. Public CI summaries and artifacts include source provenance.
 The [one-hour synthetic run](evidence/20261128-linux-soak/README.md) records
-process RSS along with queue and cache invariants. Full regression, 24-hour
-synthetic testing and prolonged real-cluster testing remain open.
+process RSS along with queue and cache invariants. The [December 5 native regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
+and [two-hour real-cluster run](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak)
+cover separate source revisions. The 24-hour synthetic run is tracked separately.

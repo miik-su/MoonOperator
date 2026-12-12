@@ -32,7 +32,10 @@ The sample records MoonApp convergence, readiness, operator restarts, and the
 operator process's `VmRSS` and `VmHWM` from Linux `/proc/1/status` in KiB.
 These values cover the operator process. The Deployment's memory limit and
 the CNI apply separately. Check `completed` and the last elapsed time in
-`kind-soak-report.json` before claiming a duration passed.
+`kind-soak-report.json` before claiming a duration passed. The [two-hour report](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak)
+records 120 observations under alternating desired replica counts. Readiness
+refers to the operator container. The workload check compares the Deployment
+spec and MoonApp status, without requiring each new workload Pod to be Ready.
 
 Separate fresh-container 128/256/512 MiB observations are retained in
 [the Linux snapshot](evidence/20261113-linux/README.md). They measure short
