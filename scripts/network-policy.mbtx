@@ -1,5 +1,5 @@
 ----
-import { "moonbitlang/async@0.22.5", "moonbitlang/async@0.22.5/shell", "moonbitlang/async@0.22.5/fs", "moonbitlang/core/json" }
+import { "moonbitlang/async@0.22.5", "moonbitlang/async@0.22.5/shell", "moonbitlang/async@0.22.5/fs", "moonbitlang/core/json", "moonbitlang/core/env" }
 ----
 
 fn field(value : Json, key : String) -> Json { match value { Object(f) => f.get(key).unwrap_or(Json::null()); _ => Json::null() } }
@@ -19,6 +19,12 @@ async fn verify(url : String, expected : String) -> Unit {
   fail("NetworkPolicy did not reach expected " + expected + " state")
 }
 async fn main {
+  let args = @env.args()
+  let cni = match args {
+    [_] => "Calico 3.33.0"
+    [_, cni] => cni
+    _ => fail("usage: network-policy.mbtx [CNI]")
+  }
   let ns : Json = { "apiVersion": "v1", "kind": "Namespace", "metadata": { "name": "moonoperator-monitor", "labels": { "moonoperator.dev/diagnostics-access": "true" } } }
   ignore(kubectl(["apply", "-f", "-"], input=ns.stringify()))
   let pod : Json = { "apiVersion": "v1", "kind": "Pod", "metadata": { "name": "policy-probe", "namespace": "moonoperator-monitor", "labels": { "moonoperator.dev/diagnostics-client": "true" } }, "spec": { "restartPolicy": "Never", "automountServiceAccountToken": false, "containers": [{ "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never", "command": ["/usr/bin/sleep", "600"] }] } }
@@ -39,7 +45,7 @@ async fn main {
   verify(url, "deny")
   ignore(kubectl(["label", "namespace", "moonoperator-monitor", "moonoperator.dev/diagnostics-access=true"]))
   verify(url, "allow")
-  let report : Json = { "cni": "Calico 3.33.0", "same_pod_target": true, "allowed_before_and_after": true, "missing_pod_label_denied": true, "missing_namespace_label_denied": true }
+  let report : Json = { "cni": cni, "same_pod_target": true, "allowed_before_and_after": true, "missing_pod_label_denied": true, "missing_namespace_label_denied": true }
   @fs.write_file("network-policy-report.json", report.stringify(indent=2))
   println(report.stringify())
 }
