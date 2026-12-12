@@ -22,6 +22,8 @@ async fn main {
       return
     }
     ("deny", None) => ()
+    ("deny", Some((response, _))) =>
+      fail("diagnostic access returned HTTP \{response.code} while denied")
     _ => fail("diagnostic access did not match expected policy")
   }
   println("diagnostic policy " + args[2] + " verified")

@@ -10,13 +10,19 @@ async fn kubectl(args : Array[String], input? : String = "") -> String {
   result.check()
   result.stdout()
 }
-async fn verify(url : String, expected : String) -> Unit {
-  for _ in 0..<12 {
-    let result = @shell.Cmd("kubectl", ["--context", "kind-moonoperator-e2e", "-n", "moonoperator-monitor", "exec", "policy-probe", "--", "/usr/local/bin/diagnostic-probe", url, expected], stdout=Capture, stderr=Discard).output(timeout_ms=5000)
-    if result.exit_code() == 0 { return }
+async fn verify(url : String, expected : String, stage : String) -> Unit {
+  let deadline = @async.now() + 45000L
+  for ;; {
+    let result = @shell.Cmd("kubectl", ["--context", "kind-moonoperator-e2e", "-n", "moonoperator-monitor", "exec", "policy-probe", "--", "/usr/local/bin/diagnostic-probe", url, expected], stdout=Capture, stderr=Capture).output(timeout_ms=5000)
+    if result.exit_code() == 0 {
+      println("NetworkPolicy " + stage + ": " + expected)
+      return
+    }
+    if @async.now() >= deadline {
+      fail("NetworkPolicy " + stage + ": expected " + expected + "\n" + result.stdout() + result.stderr())
+    }
     @async.sleep(1000)
   }
-  fail("NetworkPolicy did not reach expected " + expected + " state")
 }
 async fn main {
   let args = @env.args()
@@ -36,15 +42,15 @@ async fn main {
   let url = "http://" + ip + ":8080/metrics"
   // Same pod and target throughout: each denied case is bracketed by working
   // connections, ruling out a permanently broken route or stopped server.
-  verify(url, "allow")
+  verify(url, "allow", "both labels present")
   ignore(kubectl(["-n", "moonoperator-monitor", "label", "pod", "policy-probe", "moonoperator.dev/diagnostics-client-"]))
-  verify(url, "deny")
+  verify(url, "deny", "pod label removed")
   ignore(kubectl(["-n", "moonoperator-monitor", "label", "pod", "policy-probe", "moonoperator.dev/diagnostics-client=true"]))
-  verify(url, "allow")
+  verify(url, "allow", "pod label restored")
   ignore(kubectl(["label", "namespace", "moonoperator-monitor", "moonoperator.dev/diagnostics-access-"]))
-  verify(url, "deny")
+  verify(url, "deny", "namespace label removed")
   ignore(kubectl(["label", "namespace", "moonoperator-monitor", "moonoperator.dev/diagnostics-access=true"]))
-  verify(url, "allow")
+  verify(url, "allow", "namespace label restored")
   let report : Json = { "cni": cni, "same_pod_target": true, "allowed_before_and_after": true, "missing_pod_label_denied": true, "missing_namespace_label_denied": true }
   @fs.write_file("network-policy-report.json", report.stringify(indent=2))
   println(report.stringify())
