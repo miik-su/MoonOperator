@@ -90,13 +90,26 @@ allow checkpoint. This is a convergence observation for that run.
 See the [NetworkPolicy report](cilium-network-policy-report.json) and
 [artifact receipt](cilium-artifact.json).
 
-## Work in progress
+## Two-hour Kind soak
 
-The [Windows start record](windows-soak-start.json) captures a sampled
-checkpoint from a 24-hour synthetic run on commit `863a83d`.
-The Windows probe cannot provide Linux process RSS. The
-[two-hour Kind run](https://github.com/miik-su/MoonOperator/actions/runs/48928937479)
-uses Kubernetes 1.37.0, Calico and process RSS/peak RSS sampling.
-Completed one-hour results are available in the [earlier soak
-record](../20261128-soak-followup/README.md). The two longer runs require their
-own completion reports.
+[Run 48928937479](https://github.com/miik-su/MoonOperator/actions/runs/48928937479/job/150486161211)
+tested source `9bc372c` on Kubernetes 1.37.0 with Calico. The
+[raw report](kind-7200s.json) records completion at 7,200,589 ms.
+All 120 checks alternated desired replicas between 1 and 2 and observed
+generations 3–122. The operator stayed Ready with the same Pod UID and zero
+container restarts at each check. Reconciliation checks took 331–558 ms,
+including kubectl calls. Process RSS started at 9,216 KiB and ended at
+9,308 KiB (+92 KiB). The highest sampled VmHWM was 9,308 KiB. Sampling
+cannot exclude transient failures between checks or longer-term growth.
+
+Verified Actions archive `16601699489` SHA-256
+`707ad2c984686ad532d0d26121da3577fb87f17fde03cf575a202fca14e0bf84`.
+Extracted JSON SHA-256
+`9c49e93ea2c51c1d429e2dd36bb6d8fdf575342c31a712963c5d655533fa9bd1`.
+
+## Windows synthetic soak
+
+The [Windows start record](windows-soak-start.json) identifies the separate
+24-hour rate-limited workload on commit `863a83d`. At 26,283,315 ms the
+journal reached 168,396,900 iterations without a final report. This is an
+intermediate checkpoint. The Windows probe cannot measure Linux process RSS.

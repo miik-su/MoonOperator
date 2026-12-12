@@ -9,6 +9,13 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## 真实 Kind 两小时长稳 · 2026-12-12
+
+Kubernetes 1.37.0 上完成 120 次交替扩缩容检查，末次时间为 7,200,589 ms。
+控制器 Pod UID 保持一致，重启次数为零，进程 RSS 从 9,216 增至 9,308 KiB。
+[原始样本与校验信息](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak)。
+该结果不覆盖独立的 Windows 24 小时合成负载。
+
 ## 申报功能与镜像复核 · 2026-12-12
 
 数字开头的 MoonApp 已在三个 Kubernetes 版本通过真实 Service 验收。
