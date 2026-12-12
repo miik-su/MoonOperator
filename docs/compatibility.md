@@ -7,7 +7,7 @@ release-status.md identify their exact source; historical data is not rewritten.
 | Capability | Status / evidence |
 |---|---|
 | Dynamic resources, typed views, unknown fields, opaque RV | Verified: core/resource_test.mbt and typed_test.mbt |
-| CRUD/status client | Implemented; fake CRUD/conflict tests |
+| CRUD/status client | Fake CRUD and status tests; the Kind client probe verifies real create/read/update/delete, stale-update conflict and denied namespace access |
 | PATCH / multi-page LIST against real API | Verified in Kind Client probe, including omitted item TypeMeta and conflicts |
 | HTTP | Verified against real loopback socket, including bearer header |
 | HTTPS/custom CA/token rotation | Real Kind CA/token; loopback rotation after simulated 401; Linux unrelated-CA and wrong-hostname rejection passed; real JWT expiry remains untested |
@@ -19,14 +19,14 @@ release-status.md identify their exact source; historical data is not rewritten.
 | Controller / Manager | Verified failure release, retry scheduling from reconcile completion, concurrent-key exclusion, shutdown drain and registration. [Retry regression and CI](evidence/20261126-mooncakes/README.md) |
 | Finalizers / owners / conditions / predicates | Cleanup failure retains finalizer; status-only filtering retains deletion transitions |
 | CRD / RBAC | Multiple served versions with equal schemas, exactly one served storage version, defaults/bounds, validated CRD names/root schema/version identifiers and explicit RBAC |
-| MoonApp | Fake and real Kind verified: create/update, idempotence, drift repair, restart and GC |
+| MoonApp | Fake and real Kind verified: create/update, idempotence, drift repair, restart and GC. [Service naming, DNS and HTTP evidence](evidence/202612-service-acceptance/README.md) |
 | Health / metrics / logs | Cache/known-disconnect readiness, gauges, fixed error counters, duration sum/count and bounded histograms; safe structured events |
 | Windows native | Checked and built locally |
 | Linux | Native and WASM CI passed; see release-status.md for exact revisions |
 | Kubernetes / Kind | Kubernetes 1.35.8, 1.36.4 and 1.37.0 on amd64 with Calico 3.33.0 passed MoonApp lifecycle, authenticated client, RBAC, ownership admission and policy checks. [Evidence](evidence/20261128-kind-compatibility/README.md) |
 | Experimental WASM host | Current pin is Wasmtime 50.0.4. Dated guest and failure-path verification is linked from release-status.md |
 | HA / webhooks | Not implemented; single replica deployment contract |
-| Benchmarks / load | Fixed dataset and 10s fault probe, plus one-hour Linux synthetic and real Kind runs. RSS was measured in the Linux synthetic runs. [Evidence](evidence/20261128-soak-followup/README.md) |
+| Benchmarks / load | Fixed dataset and 10s fault probe, plus completed one-hour Linux synthetic and real Kind runs. Those Linux synthetic runs measured RSS. [Evidence](evidence/20261128-soak-followup/README.md) |
 | Source archive / publication | Offline source ZIP and notice byte checks passed. Use the [Mooncakes module page](https://mooncakes.io/docs/miik-su/moonoperator) for available registry versions |
 | Follow-up security review | Redacted Resource debug, explicit finalizer results, scoped ownership/adoption, mandatory watch RVs, typed capacity failure policy, bounded file/LIST reads and API type validation verified by focused regressions |
 | Container delivery | Linux amd64 v0.1.2 public assets verified and the image rebuilt and deployed to Kind 1.37.0. The [release record](evidence/20261125-v0.1.2/README.md) identifies the exact artifact and scan coverage. The [November 21 OS scan](evidence/20261121-container/README.md) applies to an earlier, different image |
@@ -38,7 +38,8 @@ Optional-adoption acceptance passed for final code source 31d7390 with explicit
 OwnerReferencesPermissionEnforcement: default refusal, 403 without dependent
 delete permission and success with fixture-named grants. The normal example
 Role was not broadened. See [same-source final evidence](evidence/20261113-linux/31d7390/README.md).
-Full regression is manual-only and unrun.
+Full native regression is manual. The [December regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
+passed all 82 tests at source commit `6a412fd`; push checks remain focused.
 The later namespace-migration source 3572f1b also passed native/Kind/WASM; see
 release-status.md. Maintenance source `6235a5f` passed native, Kind and WASM.
 Its [reports](evidence/20261118-maintenance/README.md) identify the tested

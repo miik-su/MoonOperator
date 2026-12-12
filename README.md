@@ -44,6 +44,10 @@ that security update. See the
 [v0.1.3 draft verification](docs/evidence/20261125-v0.1.3-draft/README.md)
 for the previous candidate.
 
+The [December 12 follow-up](docs/evidence/20261212-acceptance-followup/README.md)
+records the glibc update in source builds and the matching-source packaging
+rehearsal. The linked release downloads retain their original package versions.
+
 For future versions, see [release packaging and GitHub drafts](docs/deployment.md#prepare-a-new-release)
 and [public release acceptance](docs/deployment.md#reproduce-the-image-id).
 
@@ -129,7 +133,9 @@ invariants, actual evidence and untested scope. A historical green source revisi
 does not mean newer code was rerun. The [one-hour Linux synthetic soak](docs/evidence/20261128-linux-soak/README.md)
 records queue drain, cache bounds and the original RSS rise. The [follow-up](docs/evidence/20261128-soak-followup/README.md)
 compares Linux allocators after streaming the samples and records a one-hour
-real Kind run. Full regression and the 24-hour run are separate manual checks.
+real Kind run. The [full native regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
+passed 82 tests on December 5. See [the load guide](docs/benchmarks.md) for
+the opt-in longer probes and how to read their results.
 
 ## MoonApp on a development cluster
 

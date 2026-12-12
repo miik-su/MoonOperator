@@ -26,6 +26,14 @@ run. Above one hour the probe caps scheduled iterations at 10,000 per second.
 A shorter run can opt in with `MOONOPERATOR_SOAK_RATE_LIMIT` (100–10,000).
 See the [uncapped Windows failure](evidence/20261130-soak-runtime-panic/README.md).
 
+The [manual Kind workflow](https://github.com/miik-su/MoonOperator/actions/workflows/kind.yml)
+accepts a 60-second, one-hour or two-hour live probe on Kubernetes 1.37.0.
+The sample records MoonApp convergence, readiness, operator restarts, and the
+operator process's `VmRSS` and `VmHWM` from Linux `/proc/1/status` in KiB.
+These values cover the operator process. The Deployment's memory limit and
+the CNI apply separately. Check `completed` and the last elapsed time in
+`kind-soak-report.json` before claiming a duration passed.
+
 Separate fresh-container 128/256/512 MiB observations are retained in
 [the Linux snapshot](evidence/20261113-linux/README.md). They measure short
 snapshot replacement profiles, not elapsed-hours stability.
