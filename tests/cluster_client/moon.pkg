@@ -4,6 +4,7 @@ import {
   "miik-su/moonoperator/watch",
   "miik-su/moonoperator/examples/moonapp" @app,
   "moonbitlang/async",
+  "moonbitlang/async/fs",
   "moonbitlang/core/env",
 }
 

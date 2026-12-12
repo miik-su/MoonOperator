@@ -44,6 +44,11 @@ async fn run_probe() -> Unit {
     assert_eq(actual.key(), first.key())
     assert_eq(actual.resource_version(), first.resource_version())
   }
+  let expiry = if @env.get_env_var("MOONOPERATOR_EXPIRY") == Some("1") {
+    expiry_probe(kind, ns)
+  } else {
+    Json::null()
+  }
   let updated = client.update(
     kind,
     first.with_field("data", { "updated": "value" }),
@@ -140,6 +145,7 @@ async fn run_probe() -> Unit {
     "real_api_crud_patch_paginate_conflict_forbidden_watch": true,
     "service_account": "moonoperator-probe",
     "tls_verified": true,
+    "token_expiry": expiry,
     "kubeconfig_json_and_yaml_token_file": true,
   }
   println(report.stringify())

@@ -248,15 +248,33 @@ async fn main {
     "clusters:", "  - name: cluster", "    cluster:", "      server: https://kubernetes.default.svc", "      certificate-authority: " + ca,
     "users:", "  - name: probe", "    user:", "      tokenFile: " + token,
   ].join("\n") + "\n"
+  let expiry = @env.get_env_var("MOONOPERATOR_EXPIRY") == Some("1")
+  let volumes : Array[Json] = [{ "name": "kubeconfig", "configMap": { "name": "moonoperator-probe-config" } }]
+  let mounts : Array[Json] = [{ "name": "kubeconfig", "mountPath": "/etc/moonoperator-probe", "readOnly": true }]
+  if expiry {
+    volumes.push({ "name": "expiry", "projected": { "sources": [{ "serviceAccountToken": { "expirationSeconds": 600, "path": "token" } }] } })
+    volumes.push({ "name": "memory", "emptyDir": { "medium": "Memory", "sizeLimit": "1Mi" } })
+    mounts.push({ "name": "expiry", "mountPath": "/expiry", "readOnly": true })
+    mounts.push({ "name": "memory", "mountPath": "/probe-memory" })
+  }
   let probe : Json = { "apiVersion": "v1", "kind": "List", "items": [
     { "apiVersion": "v1", "kind": "ServiceAccount", "metadata": { "name": "moonoperator-probe", "namespace": "moonoperator-e2e" } },
     { "apiVersion": "v1", "kind": "ConfigMap", "metadata": { "name": "moonoperator-probe-config", "namespace": "moonoperator-e2e" }, "data": { "kubeconfig.json": kubeconfig.stringify(), "kubeconfig.yaml": yaml } },
     { "apiVersion": "rbac.authorization.k8s.io/v1", "kind": "Role", "metadata": { "name": "moonoperator-probe", "namespace": "moonoperator-e2e" }, "rules": [{ "apiGroups": [""], "resources": ["configmaps"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] }] },
     { "apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding", "metadata": { "name": "moonoperator-probe", "namespace": "moonoperator-e2e" }, "subjects": [{ "kind": "ServiceAccount", "name": "moonoperator-probe", "namespace": "moonoperator-e2e" }], "roleRef": { "apiGroup": "rbac.authorization.k8s.io", "kind": "Role", "name": "moonoperator-probe" } },
-    { "apiVersion": "v1", "kind": "Pod", "metadata": { "name": "client-probe", "namespace": "moonoperator-e2e" }, "spec": { "serviceAccountName": "moonoperator-probe", "restartPolicy": "Never", "volumes": [{ "name": "kubeconfig", "configMap": { "name": "moonoperator-probe-config" } }], "containers": [{ "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never", "command": ["/usr/local/bin/client-probe"], "volumeMounts": [{ "name": "kubeconfig", "mountPath": "/etc/moonoperator-probe", "readOnly": true }] }] } },
+    { "apiVersion": "v1", "kind": "Pod", "metadata": { "name": "client-probe", "namespace": "moonoperator-e2e" }, "spec": { "serviceAccountName": "moonoperator-probe", "restartPolicy": "Never", "volumes": volumes, "securityContext": { "fsGroup": 65532 }, "containers": [{ "name": "probe", "image": "moonoperator-probe:dev", "imagePullPolicy": "Never", "command": ["/usr/local/bin/client-probe"], "volumeMounts": mounts, "env": [{ "name": "MOONOPERATOR_EXPIRY", "value": if expiry { "1" } else { "0" } }] }] } },
   ] }
   ignore(kubectl(["apply", "-f", "-"], input=probe.stringify()))
-  ignore(kubectl(["wait", "--for=jsonpath={.status.phase}=Succeeded", "pod/client-probe", "--timeout=90s"]))
+  if expiry {
+    for attempt in 0..<180 {
+      let phase = kubectl(["get", "pod/client-probe", "-o", "jsonpath={.status.phase}"]).trim()
+      if phase == "Succeeded" { break }
+      if phase == "Failed" || attempt == 179 { fail("token expiry probe failed or timed out") }
+      @async.sleep(5000)
+    }
+  } else {
+    ignore(kubectl(["wait", "--for=jsonpath={.status.phase}=Succeeded", "pod/client-probe", "--timeout=90s"]))
+  }
   let client_report = kubectl(["logs", "pod/client-probe"])
   let mut parsed_report : Json = Json::null()
   for line in client_report.split("\n") {
@@ -264,6 +282,13 @@ async fn main {
   }
   assert_eq(field(parsed_report, "real_api_crud_patch_paginate_conflict_forbidden_watch"), Json::boolean(true))
   assert_eq(field(parsed_report, "kubeconfig_json_and_yaml_token_file"), Json::boolean(true))
+  if expiry {
+    let result = field(parsed_report, "token_expiry")
+    assert_eq(field(result, "expired_status"), Json::number(401.0))
+    for key in ["projection_changed", "same_client_recovered", "same_resource_version"] {
+      assert_eq(field(result, key), Json::boolean(true))
+    }
+  }
   @fs.write_file("cluster-client-report.json", parsed_report.stringify())
   let adoption_reports : Array[Json] = []
   for (mode, name) in [("deny", "adoption-denied"), ("allow", "adoption-allowed")] {

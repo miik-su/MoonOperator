@@ -12,6 +12,10 @@ on:
         type: choice
         options: ['0', '60', '3600', '7200']
         default: '0'
+      token-expiry:
+        description: Verify a 600s projected token expires and recovers on Kubernetes 1.37.0
+        type: boolean
+        default: false
       cilium:
         description: Verify NetworkPolicy with Cilium on Kubernetes 1.36.4
         type: boolean
@@ -138,6 +142,7 @@ jobs:
       - run: /tmp/kind load docker-image moonoperator:dev moonoperator-probe:dev --name moonoperator-e2e
       - name: Verify MoonApp lifecycle and optional live soak
         env:
+          MOONOPERATOR_EXPIRY: ${{ (matrix.kubernetes == 'v1.37.0' && inputs.token-expiry) && '1' || '0' }}
           SOAK_SECONDS: ${{ (matrix.kubernetes == 'v1.37.0' && inputs.soak-seconds) || '0' }}
         run: moon run scripts/kind-e2e.mbtx -- _build/native/release/build/cmd/manifests/manifests.exe "$SOAK_SECONDS"
       - run: moon run scripts/network-policy.mbtx -- "$CNI"
