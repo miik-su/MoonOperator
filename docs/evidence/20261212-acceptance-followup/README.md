@@ -131,6 +131,15 @@ Extracted JSON SHA-256
 ## Windows synthetic soak
 
 The [Windows start record](windows-soak-start.json) identifies the separate
-24-hour rate-limited workload on commit `863a83d`. At 26,283,315 ms the
-journal reached 168,396,900 iterations without a final report. This is an
-intermediate checkpoint. The Windows probe cannot measure Linux process RSS.
+24-hour rate-limited workload on commit `863a83d`. Windows shut down on
+December 13 at 02:00 China Standard Time (system events 1074, 109 and 13).
+The [interrupted journal](windows-interrupted.jsonl) contains 838 observations
+from zero to 50,226,165 ms (13 h 57 min 06 s) and 322,885,700 iterations.
+Elapsed time and iterations increased throughout. The longest sample gap was
+60,017 ms. Journal SHA-256 is `06f1af168fce94be9330f25fc491858a66bee9c9879bdcbef0ebceb9cc3cba04`.
+Standard error was empty. No final report was produced, so queue drain and
+final cache size could not be verified. Windows reports RSS as unavailable.
+
+A separate attempt started December 13 at 08:37:18 UTC with the same verified
+binary and 10,000 iterations/s limit. Each attempt must meet the 86,400-second
+target independently. The interrupted attempt does not count toward it.
