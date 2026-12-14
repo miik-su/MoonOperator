@@ -141,5 +141,11 @@ Standard error was empty. No final report was produced, so queue drain and
 final cache size could not be verified. Windows reports RSS as unavailable.
 
 A separate attempt started December 13 at 08:37:18 UTC with the same verified
-binary and 10,000 iterations/s limit. Each attempt must meet the 86,400-second
-target independently. The interrupted attempt does not count toward it.
+binary and 10,000 iterations/s limit. Windows shut down again at 00:02 on
+December 14, China Standard Time (events 1074, 109 and 13). The
+[second journal](windows-interrupted-20261214.jsonl) has 445 samples through
+26,642,690 ms and 219,880,400 iterations. Both counters increased at each
+sample, with a maximum interval of 60,017 ms. Standard error was empty and
+no completion report was written. Journal SHA-256 is
+`d5c0539aeeedd9596a8443a458c885127a72509a6e4d2430634dcc99e42af0c6`.
+Each attempt must meet the 86,400-second target independently.
