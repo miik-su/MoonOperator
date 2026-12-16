@@ -1,0 +1,8 @@
+{
+  "source_commit": "863a83d875bd8293197ec9dbfa19f25e27465ef1",
+  "pid": 9512,
+  "started_utc": "2026-12-14T12:32:08.0112693Z",
+  "target_seconds": 86400,
+  "rate_limit": 10000,
+  "binary_sha256": "0753f246afe13531010aea658b7f3189d050abd8aa25bfe31cdb8b06b7e06d3c"
+}
