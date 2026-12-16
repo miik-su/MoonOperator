@@ -20,7 +20,8 @@ jobs:
           /tmp/gitleaks/gitleaks git --redact --log-opts=--all .
       - uses: ./.github/actions/setup-moonbit
       - run: moon version --all
-      - run: moon check --target native
+      - run: moon check --target native --deny-warn
+      - run: moon test internal/strictjson/parse_wbtest.mbt core/identity_test.mbt core/typed_test.mbt --target native
       - run: moon fmt --check
       - run: moon test examples/moonapp/drift_test.mbt testing/routes_test.mbt --target native
       - run: moon info --target native

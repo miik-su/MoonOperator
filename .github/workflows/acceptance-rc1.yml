@@ -32,11 +32,15 @@ jobs:
           sudo apt-get "${apt_options[@]}" update
           sudo apt-get "${apt_options[@]}" install -y libssl-dev
       - run: moon update
-      - run: moon check --target native
+      - run: moon check --target native --deny-warn
+      - run: moon fmt --check
+      - run: moon check examples/wasm_validator --target wasm --deny-warn
       - run: moon build --release --target native cmd/moonapp cmd/manifests
       - name: Test core acceptance paths
         run: >-
           moon test --target native
+          internal/strictjson/parse_wbtest.mbt core/identity_test.mbt core/typed_test.mbt
+          controller/finalizer_test.mbt transport/http_test.mbt
           core/budget_test.mbt cache/budget_test.mbt client/pagination_test.mbt
           queue/heap_test.mbt watch/watch_test.mbt controller/deadline_test.mbt
           runtime/model_test.mbt runtime/recovery_test.mbt rbac/rbac_test.mbt
