@@ -47,7 +47,7 @@ async fn main {
   }
   let controller = @controller.Controller::new(
     queue,
-    key => @app.reconcile(client, key),
+    key => @app.reconcile(client, key, retry_ownership_conflicts=true),
     metrics~,
     logger~,
   )

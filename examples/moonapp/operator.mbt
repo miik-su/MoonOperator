@@ -91,7 +91,12 @@ pub fn desired(
                 "requests": { "cpu": "50m", "memory": "32Mi" },
                 "limits": { "cpu": "500m", "memory": "128Mi" },
               },
-              "ports": [{ "containerPort": @core.field(spec, "port") }],
+              "ports": [
+                {
+                  "containerPort": @core.field(spec, "port"),
+                  "protocol": "TCP",
+                },
+              ],
             },
           ],
         },
@@ -108,6 +113,7 @@ pub fn desired(
         {
           "port": @core.field(spec, "port"),
           "targetPort": @core.field(spec, "port"),
+          "protocol": "TCP",
         },
       ],
     },
@@ -116,30 +122,16 @@ pub fn desired(
 }
 
 ///|
-/// Only compare desired fields: API-server defaults must not cause write loops.
-fn contains_desired(actual : Json, expected : Json) -> Bool {
-  match (actual, expected) {
-    (Object(actual), Object(expected)) => {
-      for key, value in expected {
-        if !contains_desired(actual.get(key).unwrap_or(Json::null()), value) {
-          return false
-        }
-      }
-      true
+fn merge_containers(current : Array[Json], app : Json) -> Json {
+  let merged = current.copy()
+  for index, container in current {
+    if @core.field(container, "name") == @core.field(app, "name") {
+      merged[index] = overlay(container, app)
+      return Json::array(merged)
     }
-    (Array(actual), Array(expected)) => {
-      if actual.length() != expected.length() {
-        return false
-      }
-      for i, value in expected {
-        if !contains_desired(actual[i], value) {
-          return false
-        }
-      }
-      true
-    }
-    _ => actual == expected
   }
+  merged.push(@core.copy_json(app))
+  Json::array(merged)
 }
 
 ///|
@@ -148,7 +140,15 @@ fn overlay(actual : Json, expected : Json) -> Json {
   match (actual, expected) {
     (Object(actual), Object(expected)) => {
       for key, value in expected {
-        actual[key] = overlay(actual.get(key).unwrap_or(Json::null()), value)
+        let current = actual.get(key).unwrap_or(Json::null())
+        actual[key] = match (key, current, value) {
+          ("selector", _, _) => @core.copy_json(value)
+          ("containers", Array(containers), Array([app])) =>
+            merge_containers(containers, app)
+          ("ports", Array([port]), Array([desired])) =>
+            Json::array([overlay(port, desired)])
+          _ => overlay(current, value)
+        }
       }
       Json::object(actual)
     }
@@ -161,6 +161,7 @@ pub async fn reconcile(
   client : @client.Client,
   key : @core.Key,
   adopt_unowned~ : Bool = false,
+  retry_ownership_conflicts~ : Bool = false,
 ) -> @controller.Outcome {
   let app = client.get(app_type, key.ns, key.name) catch {
     @core.Api(404, _) => return Complete
@@ -211,6 +212,9 @@ pub async fn reconcile(
     // Do not replace an original failure if status writing also fails.
     publish_status(client, app, accepted~, applied=false, reason~, message~) catch {
       _ => ()
+    }
+    if retry_ownership_conflicts && reason == "OwnershipConflict" {
+      return RequeueAfter(30000)
     }
     raise error
   }
@@ -276,7 +280,7 @@ async fn apply_resources(
           @core.field(owned.metadata(), "ownerReferences"),
         )
         let merged = overlay(owned.json(), expected.json())
-        if !contains_desired(actual.json(), expected.json()) {
+        if actual.json() != merged {
           writes.push((kind, @core.Resource::from_json(merged), false))
         }
       }

@@ -155,6 +155,17 @@ async fn service_acceptance() -> Unit {
     let labels = field(field(field(dep_spec, "template"), "metadata"), "labels")
     assert_eq(labels, field(field(dep_spec, "selector"), "matchLabels"))
     assert_eq(labels, field(field(service, "spec"), "selector"))
+    if name == "demo-app" {
+      let drift : Json = { "spec": { "selector": { "track": "canary" }, "ports": [{ "port": 8080, "targetPort": 8080, "protocol": "UDP" }] } }
+      let altered = field(@json.parse(kubectl(["patch", "service/" + service_name, "--type=merge", "-p", drift.stringify(), "-o", "json"])), "spec")
+      assert_eq(field(field(altered, "selector"), "track"), Json::string("canary"))
+      assert_eq(field(altered, "ports"), field(field(drift, "spec"), "ports"))
+      ignore(kubectl(["wait", "--for=jsonpath={.spec.ports[0].protocol}=TCP", "service/" + service_name, "--timeout=90s"]))
+      let repaired = @json.parse(kubectl(["get", "service/" + service_name, "-o", "json"]))
+      assert_eq(field(field(repaired, "spec"), "selector"), labels)
+      assert_eq(field(field(repaired, "spec"), "clusterIP"), field(field(service, "spec"), "clusterIP"))
+      assert_eq(field(field(repaired, "metadata"), "uid"), field(field(service, "metadata"), "uid"))
+    }
     for count in [1, 2] {
       if count == 2 {
         ignore(kubectl(["patch", "moonapp/" + name, "--type=merge", "-p", "{\"spec\":{\"replicas\":2}}"]))
@@ -187,7 +198,7 @@ async fn service_acceptance() -> Unit {
     check_service_http(service_name)
     ignore(kubectl(["delete", "moonapp/" + name, "--wait=true"]))
     ignore(kubectl(["wait", "--for=delete", "service/" + service_name, "deployment/" + name, "--timeout=90s"]))
-    records.push({ "moonapp": name, "service": service_name, "deployment": name, "owner_uid_verified": true, "selectors_match": true, "ready_endpoints_before_and_after_scale": true, "service_dns_http_200_and_body": true, "stable_after_restart": true, "garbage_collected": true })
+    records.push({ "moonapp": name, "service": service_name, "deployment": name, "owner_uid_verified": true, "selectors_match": true, "selector_udp_drift_tested": name == "demo-app", "ready_endpoints_before_and_after_scale": true, "service_dns_http_200_and_body": true, "stable_after_restart": true, "garbage_collected": true })
     @fs.write_file("service-acceptance.json", Json::array(records).stringify(indent=2))
   }
 }
