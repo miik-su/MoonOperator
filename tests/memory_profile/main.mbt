@@ -1,5 +1,6 @@
 ///|
 async fn main {
+  @async.pause()
   let args = @env.args()
   guard args.length() == 2 && ["operator", "10k"].contains(args[1]) else {
     fail("usage: memory_profile operator|10k")

@@ -20,7 +20,7 @@ async fn read_bounded_file(path : String, limit : Int32) -> Bytes {
           if bytes.length() > limit - output.length() {
             raise @core.Capacity("credential file byte limit")
           }
-          output.write_bytes(bytes)
+          output.write_bytesview(bytes)
         }
       }
     }

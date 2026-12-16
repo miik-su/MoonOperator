@@ -1,5 +1,6 @@
 ///|
 async fn main {
+  @async.pause()
   let rows : Array[Json] = []
   for count in [1000, 10000, 50000] {
     let q = @queue.Queue::new(capacity=count)

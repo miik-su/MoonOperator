@@ -91,7 +91,7 @@ pub async fn Config::send(
           if bytes.length() + chunk.length() > self.max_response_bytes {
             raise @core.Capacity("HTTP response byte limit")
           }
-          bytes.write_bytes(chunk)
+          bytes.write_bytesview(chunk)
         }
       }
     }
