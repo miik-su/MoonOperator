@@ -1,3 +1,3 @@
-options(
-  link: { "wasm": { "exports": [ "abi_version", "validate" ] } },
-)
+pkgtype(kind: "foreign_library")
+
+supported_targets = "wasm"
