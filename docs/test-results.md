@@ -9,6 +9,12 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## 质量复测 · 2026-12-16
+
+三个 Kind 版本均通过 Service 选择器和 UDP 漂移修复后的端点与 HTTP 验证。
+本地 Native 关键测试通过 25/25，Wasmtime 50.0.4 通过 10/10。
+[原始结果、版本更正与 RC1 限制](evidence/20261216-quality/README.md)。
+
 ## Windows 24 小时合成长稳通过 · 2026-12-15
 
 源版本 `863a83d` 的同一进程运行 86,400,018 ms，完成 554,400,800 次迭代。
