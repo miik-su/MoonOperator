@@ -1,6 +1,11 @@
 ///|
 /// Separate consumer module: every framework call is a public API.
 async fn main {
+  @async.with_timeout(10000, run_example)
+}
+
+///|
+async fn run_example() -> Unit {
   let fake = @testing.Fake::new()
   let client = fake.client()
   let kind : @core.ResourceType = {

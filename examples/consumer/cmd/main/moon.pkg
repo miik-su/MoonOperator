@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/async",
   "miik-su/moonoperator/core",
   "miik-su/moonoperator/controller",
   "miik-su/moonoperator/queue",

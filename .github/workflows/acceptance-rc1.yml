@@ -44,6 +44,7 @@ jobs:
           transport/token_rotation_test.mbt core/redaction_test.mbt
           examples/moonapp/status_test.mbt examples/moonapp/operator_test.mbt
           examples/moonapp/naming_test.mbt examples/moonapp/ownership_test.mbt
+          examples/moonapp/drift_test.mbt testing/routes_test.mbt
       - name: Verify HTTPS rejects untrusted certificates and hostnames
         run: moon run tests/tls_negative --target native
       - name: Run the workspace consumer example
@@ -55,5 +56,6 @@ jobs:
           cp examples/consumer/moon.mod "$consumer/"
           cp -r examples/consumer/cmd "$consumer/"
           cd "$consumer"
+          moon check cmd/main --target native --deny-warn
           moon run cmd/main --target native
           moon tree
