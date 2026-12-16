@@ -76,6 +76,26 @@ it in a controlled rollout. The operator leaves the conflicting objects in
 place. Independent API writes can still partially succeed. The next reconcile
 reuses successful children and fills in missing ones.
 
+### Child field ownership and recovery
+
+MoonApp owns the entire Service selector and one TCP port, including its
+target port. Extra selector entries can exclude the intended Pods and are
+removed. The controller updates the existing Service and retains its
+clusterIP. Do not use the managed selector for separate canary routing.
+
+The Deployment template manages the container named `app`. Reconciliation
+preserves other containers in order and retains unspecified fields such as
+`app.env` during scaling. The example owns the declared image, ports,
+resource settings and security settings. This merge policy is specific to
+MoonApp and does not implement general server-side apply.
+
+The CLI reports ownership conflicts through status and checks again after
+30 seconds. Check owner UIDs before moving a conflicting object or migrating
+an immutable selector. The CLI never takes ownership automatically.
+Library callers can set `retry_ownership_conflicts=true` to receive
+`RequeueAfter(30000)` or use the default terminal error and re-enqueue the
+parent key after resolving the conflict. Invalid specs still require correction.
+
 ## In-cluster process
 
 To use the Linux amd64 release archive on a development cluster, download the

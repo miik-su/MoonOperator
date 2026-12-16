@@ -5,6 +5,12 @@ A MoonBit-native Kubernetes Operator development framework.
 Experimental framework for single-replica development and testing. The source and
 examples are usable from this checkout.
 
+| Artifact | Version | Scope |
+| --- | --- | --- |
+| Main branch | 0.1.4 development | [Service drift repair, co-managed containers and conflict recovery](docs/evidence/20261216-quality/README.md) |
+| Mooncakes library | 0.1.3 | Independent consumer example. This version still uses the MoonApp name directly for its Service, including dotted names. |
+| Public Linux amd64 image | v0.1.2 | Released from `cbf02c9`. Source checkout changes do not update the image. |
+
 MoonBit module: [miik-su/moonoperator](https://mooncakes.io/docs/miik-su/moonoperator).
 GitHub source: [miik-su/MoonOperator](https://github.com/miik-su/MoonOperator).
 
