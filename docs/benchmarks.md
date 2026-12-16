@@ -25,6 +25,9 @@ for observed RSS and queue state. Use a runner that stays online for a 24-hour
 run. Above one hour the probe caps scheduled iterations at 10,000 per second.
 A shorter run can opt in with `MOONOPERATOR_SOAK_RATE_LIMIT` (100–10,000).
 See the [uncapped Windows failure](evidence/20261130-soak-runtime-panic/README.md).
+The [completed 24-hour Windows run](evidence/20261215-windows-soak/README.md)
+used the rate cap and verified queue drain and cache size. The cause of the
+earlier uncapped panic remains unconfirmed.
 
 The [manual Kind workflow](https://github.com/miik-su/MoonOperator/actions/workflows/kind.yml)
 accepts a 60-second, one-hour or two-hour live probe on Kubernetes 1.37.0.

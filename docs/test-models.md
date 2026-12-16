@@ -32,4 +32,5 @@ was retested. Public CI summaries and artifacts include source provenance.
 The [one-hour synthetic run](evidence/20261128-linux-soak/README.md) records
 process RSS along with queue and cache invariants. The [December 5 native regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
 and [two-hour real-cluster run](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak)
-cover separate source revisions. The 24-hour synthetic run is tracked separately.
+cover separate source revisions. The [24-hour Windows input model](evidence/20261215-windows-soak/soak-input.json)
+and [verified samples](evidence/20261215-windows-soak/README.md) cover a single process with injected transient failures.

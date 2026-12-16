@@ -27,8 +27,9 @@ the deployer's responsibility. See deployment.md and compatibility.md.
 
 The [compatibility matrix](compatibility.md) identifies the tested Kubernetes
 and CNI combinations. The public [Linux amd64 v0.1.2 image](evidence/20261125-v0.1.2/README.md)
-was rebuilt and deployed in Kind 1.37.0. Broader Kubernetes and CNI coverage
-and completed 24-hour synthetic stability evidence remain open. Native
+was rebuilt and deployed in Kind 1.37.0. The [24-hour Windows soak](evidence/20261215-windows-soak/README.md)
+verified synthetic queue and cache behavior. Broader Kubernetes and CNI
+coverage and 24-hour process RSS measurements remain open. Native
 regression results apply to the source revisions identified in the matrix.
 The [one-hour synthetic and Kind runs](evidence/20261128-soak-followup/README.md)
 record Linux process RSS under synthetic load and sampled real-cluster behavior.

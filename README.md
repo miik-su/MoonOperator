@@ -136,9 +136,10 @@ compares Linux allocators after streaming the samples and records a one-hour
 real Kind run. A subsequent [two-hour Kind run](docs/evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak)
 on Kubernetes 1.37.0 completed 120 scaling checks with zero operator restarts.
 Process RSS rose from 9,216 to 9,308 KiB over that window.
-The separate [Windows synthetic run](docs/evidence/20261212-acceptance-followup/README.md#windows-synthetic-soak)
-stopped at 13 h 57 min during host shutdown. The 24-hour result remains
-pending until a single run completes and verifies queue drain and cache size.
+The [24-hour Windows synthetic soak](docs/evidence/20261215-windows-soak/README.md)
+completed 554,400,800 iterations in one process. The queue drained to zero
+and the cache retained all 1,000 objects. This run used synthetic resources
+and did not measure process RSS.
 The [full native regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
 passed 82 tests on December 5. See [the load guide](docs/benchmarks.md) for
 the opt-in longer probes and how to read their results.
