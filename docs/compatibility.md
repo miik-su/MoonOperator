@@ -6,6 +6,7 @@ release-status.md identify their exact source; historical data is not rewritten.
 
 | Capability | Status / evidence |
 |---|---|
+| Strict compiler checks | [RC1 and 0.10.17](evidence/20261216-rc1/README.md) passed Native and WASM guest checks with warnings denied. The pinned 0.10.17 SDK owns generated interface snapshots. |
 | Dynamic resources, typed views, unknown fields, opaque RV | Verified: core/resource_test.mbt and typed_test.mbt |
 | CRUD/status client | Fake CRUD and status tests; the Kind client probe verifies real create/read/update/delete, stale-update conflict and denied namespace access |
 | PATCH / multi-page LIST against real API | Verified in Kind Client probe, including omitted item TypeMeta and conflicts |

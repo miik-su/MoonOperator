@@ -84,11 +84,25 @@ guest ABI is provided. ResourcesApplied does not mean Pod Ready. See the
 
 ## Source toolchain
 
-Use `moonc v1.0.0-rc1+3c0520448` or later. Install from the
+Use `moonc v1.0.0-rc1+3c0520448` for development. Install from the
 [official MoonBit download page](https://www.moonbitlang.com/download) and
 verify the compiler with `moon version --all`. The pinned Linux CI checks
 source build, core tests, the workspace example and a clean installation of
 the published package. [RC1 acceptance workflow](https://github.com/miik-su/MoonOperator/actions/workflows/acceptance-rc1.yml)
+
+Run these checks from the repository root after dependency resolution.
+
+```sh
+moon check --target native --deny-warn
+moon check examples/wasm_validator --target wasm --deny-warn
+moon fmt --check
+```
+
+The [dual-SDK results](docs/evidence/20261216-rc1/README.md) cover RC1
+and `0.10.17+d971670cd`. Use the latter for tracked Native interface
+snapshots and existing release builds. Both SDKs passed the same 17 focused
+Windows tests. See the linked notes for changes to error diagnostics and
+JSON depth handling.
 
 ## Use the library in another project
 
