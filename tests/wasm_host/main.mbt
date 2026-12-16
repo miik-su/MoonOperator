@@ -5,6 +5,15 @@ async fn main {
   guard args.length() == 3 else {
     fail("usage: wasm_host WASMTIME MOONBIT_GUEST")
   }
+  let output = @shell.Cmd(args[1], ["--version"]).output(timeout_ms=5000)
+  output.check()
+  let config = @json.parse(@fs.read_file("toolchain.json").text())
+  let version = @core.text(@core.field(config, "wasmtime"))
+  guard output.stdout().trim().split(" ").to_array() is ["wasmtime", actual, ..] &&
+    !version.is_empty() &&
+    actual.to_owned() == version else {
+    fail("Wasmtime version does not match toolchain.json")
+  }
   let host = @wasm.Host::new(args[1], args[2])
   let cases : Array[Json] = []
   assert_eq(host.validate({ "replicas": 3 }), { "abiVersion": 1, "valid": true })
@@ -100,7 +109,7 @@ async fn main {
   })
   let report : Json = {
     "guest": "MoonBit",
-    "wasmtime": "50.0.3",
+    "wasmtime": actual.to_owned(),
     "normal_invalid_trap_fuel_memory_capability_abi_deadline": true,
     "cases": cases,
   }
