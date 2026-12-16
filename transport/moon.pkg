@@ -6,7 +6,7 @@ import {
   "moonbitlang/async/http",
   "moonbitlang/async/tls",
   "moonbitlang/async/fs",
-  "moonbitlang/core/json",
+  "miik-su/moonoperator/internal/strictjson",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
   "moonbit-community/yaml",

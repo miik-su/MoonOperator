@@ -100,11 +100,7 @@ pub async fn Config::send(
       response.code >= 300 {
       Json::null()
     } else {
-      @json.parse(
-        @utf8.decode(bytes.to_bytes()),
-        max_nesting_depth=128,
-        reject_duplicate_keys=true,
-      )
+      @strictjson.parse(@utf8.decode(bytes.to_bytes()))
     }
     let retry_after_seconds = match response.headers.get("Retry-After") {
       Some(value) =>

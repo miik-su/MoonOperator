@@ -79,7 +79,7 @@ pub fn Config::parse_kubeconfig(
     raise @core.Capacity("kubeconfig input limit")
   }
   let value = if input.trim_start().has_prefix("{") {
-    @json.parse(input, max_nesting_depth=64, reject_duplicate_keys=true) catch {
+    @strictjson.parse(input, max_depth=64) catch {
       _ => raise @core.Invalid("invalid JSON kubeconfig")
     }
   } else {

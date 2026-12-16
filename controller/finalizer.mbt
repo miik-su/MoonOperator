@@ -5,7 +5,28 @@ pub(all) enum FinalizeResult {
   CleanupPending
   CleanupComplete
   NoLongerResponsible
-} derive(Debug, Eq)
+}
+
+///|
+fn FinalizeResult::label(self : FinalizeResult) -> String {
+  match self {
+    Continue => "Continue"
+    FinalizerAdded => "FinalizerAdded"
+    CleanupPending => "CleanupPending"
+    CleanupComplete => "CleanupComplete"
+    NoLongerResponsible => "NoLongerResponsible"
+  }
+}
+
+///|
+pub impl Eq for FinalizeResult with fn equal(self, other) {
+  self.label() == other.label()
+}
+
+///|
+pub impl Debug for FinalizeResult with fn to_repr(self) {
+  @debug.Repr(self.label())
+}
 
 ///|
 pub extend FinalizeResult with Eq::{equal, not_equal}

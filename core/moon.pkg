@@ -1,8 +1,10 @@
 import {
+  "miik-su/moonoperator/internal/strictjson",
   "moonbitlang/core/json",
   "moonbitlang/core/debug",
 }
 
 import {
+  "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
 } for "test"

@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "miik-su/moonoperator/internal/strictjson"
+
+// Values
+pub fn parse(String, max_depth? : Int32) -> Json raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

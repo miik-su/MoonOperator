@@ -1,7 +1,17 @@
 ///|
-struct AppSpec {
+priv struct AppSpec {
   replicas : Int32
-} derive(FromJson)
+}
+
+///|
+impl @json.FromJson for AppSpec with fn from_json(json, path) {
+  {
+    replicas: @json.from_json(
+      @core.field(json, "replicas"),
+      path=path.add_key("replicas"),
+    ),
+  }
+}
 
 ///|
 test "typed spec views retain unknown fields" {

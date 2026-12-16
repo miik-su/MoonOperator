@@ -9,7 +9,7 @@ pub(all) suberror OperatorError {
   QueueCapacity(String)
   ListCapacity(String)
   Transport(String)
-} derive(Debug)
+}
 
 ///|
 pub fn retryable(code : Int32) -> Bool {
@@ -20,14 +20,14 @@ pub fn retryable(code : Int32) -> Bool {
 pub(all) enum Scope {
   Namespaced
   Cluster
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) struct GVK {
   group : String
   version : String
   kind : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub fn GVK::api_version(self : GVK) -> String {
@@ -43,14 +43,14 @@ pub(all) struct ResourceType {
   gvk : GVK
   plural : String
   scope : Scope
-} derive(Debug, Eq)
+}
 
 ///|
 pub(all) struct Key {
   gvk : GVK
   ns : String
   name : String
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 /// A private owned JSON tree. Accessors return copies, never aliases into cache.
@@ -120,9 +120,7 @@ pub fn Resource::parse(input : String) -> Resource raise {
   if input.length() > 4194304 {
     raise Capacity("resource input limit")
   }
-  Resource::from_json(
-    @json.parse(input, max_nesting_depth=128, reject_duplicate_keys=true),
-  )
+  Resource::from_json(@strictjson.parse(input))
 }
 
 ///|

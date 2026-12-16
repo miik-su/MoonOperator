@@ -3,6 +3,6 @@ import {
   "miik-su/moonoperator/client",
   "miik-su/moonoperator/transport",
   "moonbitlang/async",
-  "moonbitlang/core/json",
+  "miik-su/moonoperator/internal/strictjson",
   "moonbitlang/core/encoding/utf8",
 }

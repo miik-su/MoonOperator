@@ -34,16 +34,17 @@ pub(all) suberror OperatorError {
   QueueCapacity(String)
   ListCapacity(String)
   Transport(String)
-} derive(@debug.Debug)
+}
 #deprecated
 pub fn OperatorError::to_repr(Self) -> @debug.Repr
+pub impl @debug.Debug for OperatorError
 
 // Types and methods
 pub(all) struct GVK {
   group : String
   version : String
   kind : String
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn GVK::api_version(Self) -> String
 #deprecated
 pub fn GVK::equal(Self, Self) -> Bool
@@ -55,12 +56,15 @@ pub fn GVK::hash_combine(Self, Hasher) -> Unit
 pub fn GVK::not_equal(Self, Self) -> Bool
 #deprecated
 pub fn GVK::to_repr(Self) -> @debug.Repr
+pub impl Eq for GVK
+pub impl Hash for GVK
+pub impl @debug.Debug for GVK
 
 pub(all) struct Key {
   gvk : GVK
   ns : String
   name : String
-} derive(Eq, Hash, @debug.Debug)
+}
 #deprecated
 pub fn Key::equal(Self, Self) -> Bool
 #deprecated
@@ -71,6 +75,9 @@ pub fn Key::hash_combine(Self, Hasher) -> Unit
 pub fn Key::not_equal(Self, Self) -> Bool
 #deprecated
 pub fn Key::to_repr(Self) -> @debug.Repr
+pub impl Eq for Key
+pub impl Hash for Key
+pub impl @debug.Debug for Key
 
 pub struct Registry {
   types : Map[GVK, ResourceType]
@@ -104,7 +111,7 @@ pub(all) struct ResourceType {
   gvk : GVK
   plural : String
   scope : Scope
-} derive(Eq, @debug.Debug)
+}
 #deprecated
 pub fn ResourceType::equal(Self, Self) -> Bool
 #deprecated
@@ -112,17 +119,21 @@ pub fn ResourceType::not_equal(Self, Self) -> Bool
 #deprecated
 pub fn ResourceType::to_repr(Self) -> @debug.Repr
 pub fn ResourceType::validate(Self) -> Unit raise OperatorError
+pub impl Eq for ResourceType
+pub impl @debug.Debug for ResourceType
 
 pub(all) enum Scope {
   Namespaced
   Cluster
-} derive(Eq, @debug.Debug)
+}
 #deprecated
 pub fn Scope::equal(Self, Self) -> Bool
 #deprecated
 pub fn Scope::not_equal(Self, Self) -> Bool
 #deprecated
 pub fn Scope::to_repr(Self) -> @debug.Repr
+pub impl Eq for Scope
+pub impl @debug.Debug for Scope
 
 // Type aliases
 

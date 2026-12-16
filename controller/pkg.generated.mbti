@@ -34,10 +34,12 @@ pub(all) enum FinalizeResult {
   CleanupPending
   CleanupComplete
   NoLongerResponsible
-} derive(Eq, @debug.Debug)
+}
 pub fn FinalizeResult::equal(Self, Self) -> Bool
 pub fn FinalizeResult::not_equal(Self, Self) -> Bool
 pub fn FinalizeResult::to_repr(Self) -> @debug.Repr
+pub impl Eq for FinalizeResult
+pub impl @debug.Debug for FinalizeResult
 
 pub struct Manager {
   controllers : Map[String, Registration]
