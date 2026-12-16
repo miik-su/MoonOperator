@@ -46,7 +46,13 @@ pub fn Fake::send(
     Some((path, _)) => path.to_owned()
     None => request.path
   }
-  let status = path.has_suffix("/status")
+  let parts = path.split("/").to_array()
+  let base = if path.has_prefix("/apis/") { 4 } else { 3 }
+  let status = path.has_suffix("/status") &&
+    (
+      parts.length() == base + 3 ||
+      (parts.length() == base + 5 && parts[base] == "namespaces")
+    )
   let path = if status { path[:path.length() - 7].to_owned() } else { path }
   let old = self.objects.get(path)
   match request.verb {
@@ -54,14 +60,33 @@ pub fn Fake::send(
       match old {
         Some(resource) => response(200, resource.json())
         None => {
-          if !request.path.contains("?") {
+          if parts.length() != base + 1 &&
+            !(parts.length() == base + 3 &&
+            parts[base] == "namespaces" &&
+            !status) {
             return response(404, Json::null())
           }
           let prefix = path + "/"
           let items : Array[Json] = []
           for key, resource in self.objects {
-            if key.has_prefix(prefix) &&
-              !key[prefix.length():].to_owned().contains("/") {
+            let direct = key.has_prefix(prefix) &&
+              !key[prefix.length():].to_owned().contains("/")
+            let across = if parts.length() == base + 1 &&
+              !resource.key().ns.is_empty() {
+              let plural = parts[base].to_owned()
+              let root = path[:path.length() - plural.length()].to_owned()
+              key ==
+              root +
+              "namespaces/" +
+              @client.encode(resource.key().ns) +
+              "/" +
+              plural +
+              "/" +
+              @client.encode(resource.key().name)
+            } else {
+              false
+            }
+            if direct || across {
               items.push(resource.json())
             }
           }

@@ -22,6 +22,7 @@ jobs:
       - run: moon version --all
       - run: moon check --target native
       - run: moon fmt --check
+      - run: moon test examples/moonapp/drift_test.mbt testing/routes_test.mbt --target native
       - run: moon info --target native
       - run: git diff --exit-code -- '*.mbti'
       - run: moon test queue/queue_test.mbt transport/http_test.mbt watch/watch_test.mbt examples/moonapp/operator_test.mbt --target native
