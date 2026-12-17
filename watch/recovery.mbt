@@ -40,12 +40,17 @@ pub fn State::listed(
 }
 
 ///|
+pub fn State::reset_backoff(self : State) -> Unit {
+  self.failures = 0
+}
+
+///|
 /// Called after cache/queue acceptance, so failed delivery never advances RV.
 pub fn State::checkpoint(self : State, event : Event) -> Unit {
   let rv = event.version()
   if !rv.is_empty() {
     self.rv = rv
-    self.failures = 0
+    self.reset_backoff()
   }
 }
 

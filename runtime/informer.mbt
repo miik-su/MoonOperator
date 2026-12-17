@@ -14,14 +14,14 @@ pub async fn inform(
 ) -> Unit {
   let client = config.client()
   let (max_items, max_bytes, max_object_bytes) = store.limits()
-  let source = Source::new(
-    () => client.list(kind, ns, max_items~, max_bytes~, max_object_bytes~),
-    (rv, on_event) => {
+  let source : Sessions = {
+    list: () => client.list(kind, ns, max_items~, max_bytes~, max_object_bytes~),
+    watch: (rv, on_event, on_open) => {
       @watch.stream(config, @watch.watch_path(kind, ns, rv), on_event, on_open=() => {
-        progress.opened()
+        on_open(@async.now())
       })
     },
-  )
+  }
   source.run(kind, store, queue, ns~, metrics~, predicate~, logger~, progress~)
 }
 
@@ -34,11 +34,22 @@ pub struct Source {
 }
 
 ///|
+priv struct Sessions {
+  list : async () -> @client.ResourceList
+  watch : async (String, async (@watch.Event) -> Unit, (Int64) -> Unit) -> Unit
+}
+
+///|
 pub fn Source::new(
   list : async () -> @client.ResourceList,
   watch : async (String, async (@watch.Event) -> Unit) -> Unit,
 ) -> Source {
   { list, watch, }
+}
+
+///|
+fn normal_renewal(opened : Int64?, ended : Int64) -> Bool {
+  opened is Some(start) && ended - start >= 55000L
 }
 
 ///|
@@ -84,12 +95,42 @@ pub async fn Source::run(
   logger~ : @observability.Logger = @observability.Logger::silent(),
   progress~ : @observability.Progress = @observability.Progress::new(),
 ) -> Unit {
+  let sessions : Sessions = {
+    list: self.list,
+    watch: (rv, emit, _) => (self.watch)(rv, emit),
+  }
+  sessions.run(
+    kind,
+    store,
+    queue,
+    ns~,
+    metrics~,
+    predicate~,
+    logger~,
+    progress~,
+  )
+}
+
+///|
+async fn Sessions::run(
+  self : Sessions,
+  kind : @core.ResourceType,
+  store : @cache.Store,
+  queue : @queue.Queue,
+  ns~ : String,
+  metrics~ : @observability.Metrics,
+  predicate~ : (@core.Resource?, @watch.Event) -> Bool,
+  logger~ : @observability.Logger,
+  progress~ : @observability.Progress,
+) -> Unit {
   ignore(@client.collection_path(kind, ns))
   let state = @watch.State::new()
   let mut malformed = 0
   for ;; {
     let mut watching = false
     let mut relist = false
+    let mut renewed = false
+    let mut opened : Int64? = None
     let code = try {
       if state.needs_list() {
         metrics.increment("watch_relist")
@@ -125,28 +166,36 @@ pub async fn Source::run(
         logger.emit(CacheSynchronized)
       }
       watching = true
-      (self.watch)(state.version(), event => {
-        if event is Failure(code) {
-          raise @core.Api(code, "WatchStatusError")
-        }
-        let resource = event.resource()
-        let key = resource.map(resource => resource.key())
-        if key is Some(key) && !matches_collection(kind, ns, key) {
-          raise @core.Invalid("watch resource outside informer collection")
-        }
-        if event.version().is_empty() {
-          raise @core.Invalid("watch resourceVersion required")
-        }
-        let previous = key.bind(key => store.get(key))
-        let accepted = predicate(previous, event)
-        store.apply(event)
-        if accepted && key is Some(key) {
-          enqueue(queue, key)
-        }
-        state.checkpoint(event)
-        progress.event(@async.now())
-        malformed = 0
-      })
+      (self.watch)(
+        state.version(),
+        event => {
+          if event is Failure(code) {
+            raise @core.Api(code, "WatchStatusError")
+          }
+          let resource = event.resource()
+          let key = resource.map(resource => resource.key())
+          if key is Some(key) && !matches_collection(kind, ns, key) {
+            raise @core.Invalid("watch resource outside informer collection")
+          }
+          if event.version().is_empty() {
+            raise @core.Invalid("watch resourceVersion required")
+          }
+          let previous = key.bind(key => store.get(key))
+          let accepted = predicate(previous, event)
+          store.apply(event)
+          if accepted && key is Some(key) {
+            enqueue(queue, key)
+          }
+          state.checkpoint(event)
+          progress.event(@async.now())
+          malformed = 0
+        },
+        started => {
+          opened = Some(started)
+          progress.opened()
+        },
+      )
+      renewed = normal_renewal(opened, @async.now())
       0
     } catch {
       @core.Api(code, _) => code
@@ -169,6 +218,11 @@ pub async fn Source::run(
       _ => 0
     }
     progress.disconnected(@async.now())
+    if renewed {
+      state.reset_backoff()
+      malformed = 0
+      continue
+    }
     if code != 0 && code != 410 && !@core.retryable(code) {
       store.invalidate(kind.gvk)
       raise @core.Api(code, "InformerPermanentFailure")

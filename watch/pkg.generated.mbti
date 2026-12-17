@@ -48,6 +48,7 @@ pub fn State::listed(Self, String) -> Unit raise @core.OperatorError
 pub fn State::needs_list(Self) -> Bool
 pub fn State::new() -> Self
 pub fn State::require_list(Self) -> Unit
+pub fn State::reset_backoff(Self) -> Unit
 pub fn State::version(Self) -> String
 
 // Type aliases
