@@ -1,0 +1,15 @@
+import {
+  "miik-su/moonoperator/runtime",
+  "miik-su/moonoperator/core",
+  "miik-su/moonoperator/cache",
+  "miik-su/moonoperator/queue",
+  "miik-su/moonoperator/observability",
+  "miik-su/moonoperator/transport",
+  "moonbitlang/async",
+  "moonbitlang/async/http",
+  "moonbitlang/async/socket",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"
