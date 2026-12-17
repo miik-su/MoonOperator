@@ -32,7 +32,12 @@ pub fn Parser::feed(self : Parser, chunk : Bytes) -> Array[Event] raise {
       let line = @utf8.decode(self.pending.to_bytes()).trim().to_owned()
       self.pending = Buffer()
       if !line.is_empty() {
-        events.push(decode_event(@strictjson.parse(line)))
+        let record = @strictjson.parse(line) catch {
+          @strictjson.DepthExceeded =>
+            raise @core.Invalid("watch JSON depth limit")
+          error => raise error
+        }
+        events.push(decode_event(record))
       }
     } else {
       if self.pending.length() >= self.max_event_bytes {

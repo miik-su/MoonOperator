@@ -100,7 +100,11 @@ pub async fn Config::send(
       response.code >= 300 {
       Json::null()
     } else {
-      @strictjson.parse(@utf8.decode(bytes.to_bytes()))
+      @strictjson.parse(@utf8.decode(bytes.to_bytes())) catch {
+        @strictjson.DepthExceeded =>
+          raise @core.Invalid("response JSON depth limit")
+        error => raise error
+      }
     }
     let retry_after_seconds = match response.headers.get("Retry-After") {
       Some(value) =>

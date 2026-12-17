@@ -120,7 +120,12 @@ pub fn Resource::parse(input : String) -> Resource raise {
   if input.length() > 4194304 {
     raise Capacity("resource input limit")
   }
-  Resource::from_json(@strictjson.parse(input))
+  Resource::from_json(
+    @strictjson.parse(input) catch {
+      @strictjson.DepthExceeded => raise Invalid("resource JSON depth limit")
+      error => raise error
+    },
+  )
 }
 
 ///|

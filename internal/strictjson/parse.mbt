@@ -1,5 +1,5 @@
 ///|
-priv suberror DepthExceeded
+pub suberror DepthExceeded
 
 ///|
 pub fn parse(input : String, max_depth~ : Int32 = 128) -> Json raise {

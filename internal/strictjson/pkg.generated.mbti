@@ -5,6 +5,7 @@ package "miik-su/moonoperator/internal/strictjson"
 pub fn parse(String, max_depth? : Int32) -> Json raise
 
 // Errors
+pub suberror DepthExceeded
 
 // Types and methods
 
