@@ -1,5 +1,19 @@
 # Bounded diagnostics
 
+The live informer requests a 60-second Watch. A clean EOF at least 55 seconds
+after HTTP 200 counts as routine renewal. The five-second tolerance allows
+for differences between server and client timing. The informer keeps its last
+accepted resourceVersion and clears backoff. It records the disconnected
+interval for readiness but skips the warning and `watch_reconnect` counter.
+An early EOF still backs off, even after HTTP 200, to limit repeated short
+connections. Injected sources without an open timestamp keep the conservative
+retry behavior. HTTP 410 still requires a new LIST.
+
+Excessive JSON nesting at the resource, HTTP and Watch boundaries raises
+`Invalid`. A failed LIST invalidates the cache and stops the informer.
+Malformed Watch events follow the existing limited relist policy. A worker
+records `reconcile_invalid` and does not schedule a retry for that error.
+
 Metrics use fixed names and fixed buckets. No namespace, resource name, UID,
 token or arbitrary exception text becomes a label. Existing `_duration_seconds`
 sum/count series are retained for compatibility. New `api_latency_seconds` and

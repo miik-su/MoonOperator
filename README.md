@@ -230,11 +230,17 @@ retry a failed operation. To reproduce, enable `token-expiry` in the
 
 YAML aliases/custom tags/duplicate keys, exec auth, client certificates
 and embedded CA data are unsupported. TLS verification cannot be disabled.
+Explicit API ports must contain 1–5 ASCII digits with a value of 1–65535.
+HTTPS origins may omit the port. In-cluster configuration defaults to 443.
+Use brackets for IPv6 literals in URLs.
 
 Diagnostics default to `127.0.0.1:8080/healthz`, `/readyz`, `/metrics`; readiness
 waits for cache synchronization and degrades after a known watch disconnect
 longer than 180000 ms by default (`MOONOPERATOR_MAX_DISCONNECTED_MS=0` disables
 this extra threshold). A quiet connected Watch is not considered stale.
+The live informer renews a 60-second Watch on clean EOF after at least
+55 seconds without logging a reconnect warning or increasing failure backoff.
+Short streams and network errors still back off. [Recovery checks](docs/evidence/20261217-recovery/README.md)
 See public `pkg.generated.mbti` files for exact package APIs.
 Metrics include reconcile outcomes/durations, retries, watch reconnects and API
 duration/counts, bounded latency buckets and fixed error categories.
