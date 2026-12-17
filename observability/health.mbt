@@ -124,10 +124,10 @@ async fn serve_on(
           }
           conn.send_response(
             code,
-            if code == 200 {
-              "OK"
-            } else {
-              "Unavailable"
+            match code {
+              200 => "OK"
+              404 => "Not Found"
+              _ => "Service Unavailable"
             },
             extra_headers={
               "Content-Type": "text/plain; charset=utf-8",

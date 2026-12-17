@@ -41,7 +41,7 @@ pub fn Config::new(
       "HTTPS required; HTTP allowed only for explicit loopback proxy",
     )
   }
-  if authority.is_empty() ||
+  if !valid_authority(authority) ||
     authority.contains_any(chars="/@?#\\ \r\n\t") ||
     timeout_ms <= 0 ||
     max_response_bytes <= 0 ||
@@ -68,6 +68,44 @@ pub fn Config::new(
 ///|
 fn safe_header(value : String) -> Bool {
   value.all(c => c.to_int() >= 32 && c.to_int() != 127)
+}
+
+///|
+fn valid_port(port : StringView) -> Bool {
+  if port.is_empty() || port.length() > 5 {
+    return false
+  }
+  let mut number = 0
+  for digit in port {
+    if digit < '0' || digit > '9' {
+      return false
+    }
+    number = number * 10 + digit.to_int() - '0'.to_int()
+  }
+  number > 0 && number <= 65535
+}
+
+///|
+fn valid_authority(authority : String) -> Bool {
+  if authority.is_empty() || !safe_header(authority) {
+    return false
+  }
+  if authority.has_prefix("[") {
+    guard authority[1:].split_once("]") is Some((host, suffix)) &&
+      host.contains(":") &&
+      !host.contains("[") else {
+      return false
+    }
+    return suffix.is_empty() ||
+      (suffix.has_prefix(":") && valid_port(suffix[1:]))
+  }
+  if authority.contains_any(chars="[]") {
+    return false
+  }
+  match authority.split_once(":") {
+    Some((host, port)) => !host.is_empty() && valid_port(port)
+    None => true
+  }
 }
 
 ///|
@@ -192,7 +230,14 @@ pub fn Config::in_cluster(
   service_account_dir~ : String = "/var/run/secrets/kubernetes.io/serviceaccount",
   metrics~ : @observability.Metrics = @observability.Metrics::new(),
 ) -> Config raise @core.OperatorError {
-  let host = if host.contains(":") { "[" + host + "]" } else { host }
+  if !valid_port(port[:]) || host.is_empty() {
+    raise @core.Invalid("invalid Kubernetes service host or port")
+  }
+  let host = if host.contains(":") && !host.has_prefix("[") {
+    "[" + host + "]"
+  } else {
+    host
+  }
   Config::new(
     "https://" + host + ":" + port,
     token_file=service_account_dir + "/token",
