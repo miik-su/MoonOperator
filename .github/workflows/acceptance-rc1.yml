@@ -41,6 +41,8 @@ jobs:
           moon test --target native
           internal/strictjson/parse_wbtest.mbt core/identity_test.mbt core/typed_test.mbt
           controller/finalizer_test.mbt transport/http_test.mbt
+          runtime/renewal_wbtest.mbt watch/renewal_test.mbt
+          controller/depth_test.mbt transport/port_test.mbt
           core/budget_test.mbt cache/budget_test.mbt client/pagination_test.mbt
           queue/heap_test.mbt watch/watch_test.mbt controller/deadline_test.mbt
           runtime/model_test.mbt runtime/recovery_test.mbt rbac/rbac_test.mbt
