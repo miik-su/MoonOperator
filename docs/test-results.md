@@ -9,6 +9,13 @@
 测试数据以合成 Kubernetes Pod、MoonApp 和 Watch 事件为主。
 输入模板、生成规则、原始结果均已保存到仓库，无需登录 Actions 下载即可阅读。
 
+## Watch 续连与输入校验 · 2026-12-17
+
+Windows 上 RC1 和 0.10.17 各通过 20 项关键测试。RC1 回环 HTTP 探针实测
+Watch 空闲 60,010 ms，正常结束后 1 ms 收到下一次请求。资源版本保持不变，
+仅 LIST 一次，故障重连计数与警告均为零。该时间是本机单次观测。
+[原始数据、测试范围及复现方法](evidence/20261217-recovery/README.md)。
+
 ## RC1 与旧版 SDK 严格检查 · 2026-12-16
 
 在提交 `70f91bc` 上，Windows 两套 SDK 均通过 Native 和 WASM 示例的
