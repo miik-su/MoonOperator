@@ -1,4 +1,6 @@
 import {
+  "miik-su/moonoperator/core",
+  "miik-su/moonoperator/client",
   "miik-su/moonoperator/transport",
   "miik-su/moonoperator/runtime",
   "miik-su/moonoperator/watch",

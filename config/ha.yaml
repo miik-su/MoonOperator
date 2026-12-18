@@ -1,0 +1,27 @@
+apiVersion: coordination.k8s.io/v1
+kind: Lease
+metadata:
+  name: moonoperator
+spec: {}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: moonoperator-election
+rules:
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    resourceNames: ["moonoperator"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: moonoperator-election
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: moonoperator-election
+subjects:
+  - kind: ServiceAccount
+    name: moonoperator

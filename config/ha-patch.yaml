@@ -1,0 +1,15 @@
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: operator
+          env:
+            - name: MOONOPERATOR_LEADER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080

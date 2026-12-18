@@ -26,7 +26,15 @@ async fn main {
           )
       }
   }
-  let client = config.client()
+  let api = config.client()
+  let identity = @env.get_env_var("MOONOPERATOR_LEADER_ID")
+  let deadline = Ref(0L)
+  let client = @client.Client::new(request => {
+    if identity is Some(_) && @async.now() >= deadline.val {
+      fail("leadership expired")
+    }
+    (api.send)(request)
+  })
   let store = @cache.Store::new(
     capacity=1024,
     max_bytes=8388608,
@@ -52,7 +60,6 @@ async fn main {
     logger~,
   )
   defer controller.stop()
-  println("MoonApp operator starting (single replica)")
   @async.with_task_group(group => {
     group.spawn_bg(() => {
       @observability.serve(
@@ -70,6 +77,14 @@ async fn main {
         progress=() => progress.prometheus(@async.now()),
       )
     })
+    if identity is Some(id) {
+      println("MoonApp waiting for the namespace Lease")
+      let lease = acquire(api, ns, id, deadline)
+      group.spawn_bg(() => renew(api, lease, id, deadline))
+      println("MoonApp acquired leadership")
+    } else {
+      println("MoonApp operator starting (single replica)")
+    }
     group.spawn_bg(() => {
       @runtime.inform(
         config,
