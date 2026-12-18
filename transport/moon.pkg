@@ -8,6 +8,7 @@ import {
   "moonbitlang/async/fs",
   "miik-su/moonoperator/internal/strictjson",
   "moonbitlang/core/env",
+  "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
   "moonbit-community/yaml",
 }

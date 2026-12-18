@@ -1,8 +1,7 @@
 ///|
 priv struct ScanFrame {
-  mapping : Bool
-  keys : Map[String, Bool]
-  mut key : Bool
+  value : Json
+  mut key : String?
 }
 
 ///|
@@ -10,6 +9,49 @@ priv struct ConfigScan {
   stack : Array[ScanFrame]
   mut nodes : Int32
   mut invalid : Bool
+  mut root : Json?
+  mut documents : Int32
+}
+
+///|
+/// Match yaml 0.0.8 plain scalar resolution for the restricted config tree.
+/// Quoted scalars bypass inference. Non-finite numbers are unsupported.
+fn plain_scalar(value : String) -> Json? {
+  match value {
+    "" | "~" | "null" => Some(Json::null())
+    "true" | "True" | "TRUE" => Some(Json::boolean(true))
+    "false" | "False" | "FALSE" => Some(Json::boolean(false))
+    ".inf"
+    | ".Inf"
+    | ".INF"
+    | "+.inf"
+    | "+.Inf"
+    | "+.INF"
+    | "-.inf"
+    | "-.Inf"
+    | "-.INF"
+    | ".nan"
+    | ".NaN"
+    | ".NAN" => None
+    _ =>
+      if value.iter().any(c => c.is_ascii_digit()) {
+        let integer = @string.parse_int64(value) catch {
+          _ => {
+            let n = @string.parse_double(value) catch {
+              _ => return Some(Json::string(value))
+            }
+            return if n.is_inf() || n.is_nan() {
+              None
+            } else {
+              Some(Json::number(n))
+            }
+          }
+        }
+        Some(Json::number(integer.to_double()))
+      } else {
+        Some(Json::string(value))
+      }
+  }
 }
 
 ///|
@@ -21,51 +63,76 @@ impl @yaml.MarkedEventReceiver for ConfigScan with fn on_event(
   _marker,
 ) {
   self.nodes += 1
-  if self.nodes > 65536 {
+  if self.invalid || self.nodes > 65536 {
     self.invalid = true
+    return
   }
   match event {
+    DocumentStart => {
+      self.documents += 1
+      if self.documents > 1 {
+        self.invalid = true
+      }
+    }
     Alias(..) => self.invalid = true
-    Scalar(value~, id~, tag~, ..) => {
+    Scalar(value~, id~, tag~, style~) =>
       if id != 0 || tag is Some(_) {
         self.invalid = true
+      } else if !(style is Plain) {
+        self.consume(Json::string(value))
+      } else if plain_scalar(value) is Some(node) {
+        self.consume(node)
+      } else {
+        self.invalid = true
       }
-      self.consume(Some(value))
-    }
     MappingStart(id~, tag~) | SequenceStart(id~, tag~) => {
-      if id != 0 || tag is Some(_) {
+      if id != 0 || tag is Some(_) || self.stack.length() >= 64 {
         self.invalid = true
+        return
       }
-      self.consume(None)
       self.stack.push({
-        mapping: event is MappingStart(..),
-        keys: Map([]),
-        key: true,
+        value: if event is MappingStart(..) {
+          Json::object(Map([]))
+        } else {
+          Json::array([])
+        },
+        key: None,
       })
-      if self.stack.length() > 64 {
+    }
+    MappingEnd | SequenceEnd =>
+      if self.stack.pop() is Some(frame) && frame.key is None {
+        self.consume(frame.value)
+      } else {
         self.invalid = true
       }
-    }
-    MappingEnd | SequenceEnd => ignore(self.stack.pop())
     _ => ()
   }
 }
 
 ///|
-fn ConfigScan::consume(self : ConfigScan, scalar : String?) -> Unit {
-  if self.stack.last() is Some(frame) && frame.mapping {
-    if frame.key {
-      match scalar {
-        Some(key) => {
-          if frame.keys.contains(key) {
-            self.invalid = true
+fn ConfigScan::consume(self : ConfigScan, node : Json) -> Unit {
+  if self.stack.last() is Some(frame) {
+    match frame.value {
+      Array(items) => items.push(node)
+      Object(fields) =>
+        match frame.key {
+          Some(key) => {
+            fields[key] = node
+            frame.key = None
           }
-          frame.keys[key] = true
+          None =>
+            if node is String(key) && !key.is_empty() && !fields.contains(key) {
+              frame.key = Some(key)
+            } else {
+              self.invalid = true
+            }
         }
-        None => self.invalid = true
-      }
+      _ => self.invalid = true
     }
-    frame.key = !frame.key
+  } else if self.root is None {
+    self.root = Some(node)
+  } else {
+    self.invalid = true
   }
 }
 
@@ -83,22 +150,25 @@ pub fn Config::parse_kubeconfig(
       _ => raise @core.Invalid("invalid JSON kubeconfig")
     }
   } else {
-    let scan : ConfigScan = { stack: [], nodes: 0, invalid: false, }
+    let scan : ConfigScan = {
+      stack: [],
+      nodes: 0,
+      invalid: false,
+      root: None,
+      documents: 0,
+    }
     let parser = @yaml.Parser(input)
     parser.keep_tags(true)
     parser.load(scan, true) catch {
       _ => raise @core.Invalid("invalid YAML kubeconfig")
     }
-    if scan.invalid {
+    guard !scan.invalid &&
+      scan.documents == 1 &&
+      scan.stack.is_empty() &&
+      scan.root is Some(root) else {
       raise @core.Invalid("unsupported or unbounded YAML kubeconfig")
     }
-    let documents = @yaml.Yaml::load_from_string(input) catch {
-      _ => raise @core.Invalid("invalid YAML kubeconfig")
-    }
-    if documents.length() != 1 {
-      raise @core.Invalid("one kubeconfig document required")
-    }
-    documents[0].to_json()
+    root
   }
   Config::from_kubeconfig(value, metrics~)
 }

@@ -18,8 +18,28 @@ test "YAML kubeconfig supports context and rejects ambiguous duplicate secrets" 
     #|    user:
     #|      token: test-token
   ignore(@transport.Config::parse_kubeconfig(input))
+  let quoted = input.replace_all(old="test-token", new="'123'")
+  ignore(
+    @transport.Config::parse_kubeconfig(
+      quoted + "\nextra: [true, null, {a: 42}]",
+    ),
+  )
+  let nested = input + "\nextra: " + "[".repeat(63) + "0" + "]".repeat(63)
+  ignore(@transport.Config::parse_kubeconfig(nested))
   for
     invalid in [
+      input + "\n---\n" + input,
+      input + "\nextra: {a: 1, 'a': 2}",
+      input + "\nextra: {true: 1}",
+      input + "\nextra: {[a]: 1}",
+      input + "\nextra: &ref value\nother: *ref",
+      input + "\nextra: !!str value",
+      input + "\nextra: " + "[".repeat(64) + "0" + "]".repeat(64),
+      input.replace_all(old="test-token", new="0xff"),
+      input.replace_all(old="test-token", new="0o12"),
+      input.replace_all(old="test-token", new="1.5"),
+      input.replace_all(old="test-token", new="false"),
+      input.replace_all(old="test-token", new=".nan"),
       input.replace_all(old="token: test-token", new="token: 123"),
       input + "\n  - name: u\n    user: {}\n",
       input.replace_all(
