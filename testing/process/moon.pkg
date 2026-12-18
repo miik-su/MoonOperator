@@ -3,3 +3,7 @@ import {
   "moonbitlang/async/fs",
   "moonbitlang/core/json",
 }
+
+options(
+  "native-stub": [ "working_set.c" ],
+)

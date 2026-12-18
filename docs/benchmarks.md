@@ -18,7 +18,10 @@ probe, or explicitly set `MOONOPERATOR_SOAK_SECONDS` in 1..86400 for longer runs
 It repeatedly updates 1,000 objects, injects failures and duplicates, checks
 queue capacity and drains on shutdown. A short run cannot establish long-term
 stability. Linux reports process RSS/peak RSS initially, every minute and at the
-end, with a bounded progress report; unsupported platforms label RSS unavailable.
+end. Windows samples the same process at the same cadence using
+`K32GetProcessMemoryInfo`. Its `working_set_kib` and `peak_working_set_kib`
+are separate from Linux `rss_kib` and `peak_rss_kib`. Both peaks cover the
+process lifetime. Other platforms label memory unavailable.
 No leak-freedom claim is made. The manual release-validation workflow offers
 60-second or one-hour runs. See the [completed Linux one-hour run](evidence/20261128-linux-soak/README.md)
 for observed RSS and queue state. Use a runner that stays online for a 24-hour

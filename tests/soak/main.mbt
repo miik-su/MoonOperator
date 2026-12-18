@@ -133,7 +133,7 @@ async fn main {
     "reconcile_successes": metrics.count("reconcile_success"),
     "queue_retries": metrics.count("queue_retry"),
     "cache_encoded_bytes_end": store.bytes(),
-    "memory_rss": "see per-sample available flags; Linux kernel RSS/HWM only, no GC live-heap measurement",
+    "memory_rss": "see per-sample fields for Linux RSS/HWM or Windows working set/peak; no GC live-heap measurement",
     "memory_samples": memory_samples,
   }
   let input : Json = {

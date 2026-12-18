@@ -30,7 +30,7 @@ async fn main {
       }
     }
   }
-  let report : Json = { "source_commit": source.stdout().trim().to_owned(), "mode": mode, "command": command, "toolchain": version.stdout(), "exit_code": run.exit_code(), "test_counts": Json::object(counts), "scope": if mode == "full" { "all native package tests selected by moon test" } else { "synthetic soak; duration and Linux RSS availability in soak-report.json" } }
+  let report : Json = { "source_commit": source.stdout().trim().to_owned(), "mode": mode, "command": command, "toolchain": version.stdout(), "exit_code": run.exit_code(), "test_counts": Json::object(counts), "scope": if mode == "full" { "all native package tests selected by moon test" } else { "synthetic soak; duration and platform-specific memory samples in soak-report.json" } }
   @fs.write_file("release-validation-report.json", report.stringify(indent=2))
   println(report.stringify())
   run.check()
