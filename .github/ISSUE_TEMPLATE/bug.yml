@@ -1,0 +1,35 @@
+name: Reproducible bug
+description: Report a functional, compatibility or reliability problem with a sanitized example.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report vulnerabilities [privately](https://github.com/miik-su/MoonOperator/security/advisories/new).
+        Never include kubeconfigs, tokens, certificates or identifying cluster data.
+  - type: input
+    id: revision
+    attributes:
+      label: Git commit or Mooncakes version
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, architecture, moon version --all, target and any relevant Kubernetes or Wasmtime version.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Use synthetic resources and dummy credentials. Include the exact command and failure frequency.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include sanitized output and the last known working revision if available.
+    validations:
+      required: true
