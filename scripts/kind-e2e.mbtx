@@ -203,9 +203,46 @@ async fn service_acceptance() -> Unit {
   }
 }
 
+async fn holder_after(previous : String) -> String {
+  for _ in 0..<45 {
+    let lease = @json.parse(kubectl(["get", "lease", "moonoperator", "-o", "json"]))
+    if field(field(lease, "spec"), "holderIdentity") is String(uid) &&
+      !uid.is_empty() && uid != previous { return uid }
+    @async.sleep(1000)
+  }
+  fail("no new Lease holder")
+}
+
+async fn failover() -> Unit {
+  ignore(kubectl(["scale", "deployment/moonoperator", "--replicas=0"]))
+  ignore(kubectl(["wait", "--for=delete", "pod", "-l", "app=moonoperator", "--timeout=90s"]))
+  ignore(kubectl(["apply", "-f", "config/ha.yaml"]))
+  ignore(kubectl(["patch", "deployment/moonoperator", "--type=strategic", "--patch-file=config/ha-patch.yaml"]))
+  ignore(kubectl(["rollout", "status", "deployment/moonoperator", "--timeout=120s"]))
+  let first = holder_after("")
+  let pods = @json.parse(kubectl(["get", "pods", "-l", "app=moonoperator", "-o", "json"]))
+  guard field(pods,"items") is Array(items) && items.length() == 2 else { fail("expected two candidates") }
+  let mut leader = ""
+  for pod in items {
+    let meta = field(pod, "metadata")
+    if field(meta, "uid") == Json::string(first) && field(meta, "name") is String(name) { leader = name }
+  }
+  assert_false(leader.is_empty())
+  ignore(kubectl(["apply", "-f", "config/moonapp.yaml"]))
+  replicas(3.0)
+  ignore(kubectl(["delete", "pod", leader, "--wait=true"]))
+  let second = holder_after(first)
+  ignore(kubectl(["scale", "deployment/demo-app", "--replicas=1"]))
+  replicas(3.0)
+  let report : Json = {"holder_changed": first != second, "candidates": 2, "drift_repaired": true}
+  @fs.write_file("failover-report.json", report.stringify(indent=2))
+  println(report.stringify())
+}
+
 async fn main {
   // The script only touches an explicitly named disposable Kind context.
   let args = @env.args()
+  if args.length() == 2 && args[1] == "--failover" { return failover() }
   guard args.length() == 2 || args.length() == 3 else { fail("usage: kind-e2e.mbtx MANIFEST_GENERATOR_BINARY [SOAK_SECONDS|services]") }
   let services_only = args.length() == 3 && args[2] == "services"
   let soak_seconds = if args.length() == 3 && !services_only {
