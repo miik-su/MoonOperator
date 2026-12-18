@@ -5,6 +5,8 @@ A MoonBit-native Kubernetes Operator development framework.
 Experimental framework for Kubernetes controller development and testing.
 MoonApp defaults to one replica. Current source includes opt-in
 [Lease election and MoonApp webhooks](docs/moonapp-ha.md).
+The [Kind failover record](docs/evidence/20261218-election/README.md)
+includes leader replacement and reconciliation after deleting the active pod.
 
 | Artifact | Version | Scope |
 | --- | --- | --- |
