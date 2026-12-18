@@ -215,7 +215,11 @@ async fn holder_after(previous : String) -> String {
 
 async fn failover() -> Unit {
   ignore(kubectl(["scale", "deployment/moonoperator", "--replicas=0"]))
-  ignore(kubectl(["wait", "--for=delete", "pod", "-l", "app=moonoperator", "--timeout=90s"]))
+  for attempt in 0..<90 {
+    if kubectl(["get","pods","-l","app=moonoperator","-o","name"]).trim().is_empty() { break }
+    if attempt == 89 { fail("single replica still running") }
+    @async.sleep(1000)
+  }
   ignore(kubectl(["apply", "-f", "config/ha.yaml"]))
   ignore(kubectl(["patch", "deployment/moonoperator", "--type=strategic", "--patch-file=config/ha-patch.yaml"]))
   ignore(kubectl(["rollout", "status", "deployment/moonoperator", "--timeout=120s"]))

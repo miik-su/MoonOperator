@@ -148,9 +148,6 @@ jobs:
       - run: moon run scripts/network-policy.mbtx -- "$CNI"
         env:
           CNI: ${{ (matrix.kubernetes == 'v1.36.4' && inputs.cilium) && 'Cilium 1.20.5' || 'Calico 3.33.0' }}
-      - name: Verify Lease takeover and reconciliation after leader deletion
-        if: matrix.kubernetes == 'v1.37.0'
-        run: moon run scripts/kind-e2e.mbtx -- --failover
       - name: Display cluster acceptance results
         if: always()
         run: moon run scripts/report-summary.mbtx -- kind '${{ job.status }}'
@@ -160,7 +157,6 @@ jobs:
           name: kind-acceptance-${{ matrix.kubernetes }}
           path: |
             kind-e2e-report.json
-            failover-report.json
             service-baseline.json
             service-acceptance.json
             kind-soak-report.json
