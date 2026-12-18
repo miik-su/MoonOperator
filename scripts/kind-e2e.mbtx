@@ -243,10 +243,55 @@ async fn failover() -> Unit {
   println(report.stringify())
 }
 
+async fn verify_reviews() -> Unit {
+  // Only the disposable Kind namespace and its test CRD are supported.
+  let ns = "moonoperator-e2e"
+  let ca = kubectl(["get","secret","moonapp-reviews","-o","jsonpath={.data.tls\\.crt}"]).trim().to_owned()
+  assert_false(ca.is_empty())
+  ignore(kubectl(["apply","-f","config/reviews.yaml"]))
+  ignore(kubectl(["rollout","status","deployment/moonapp-reviews","--timeout=120s"]))
+  fn endpoint(path : String) -> Json {
+    {"caBundle":ca,"service":{"name":"moonapp-reviews","namespace":ns,"path":path,"port":443}}
+  }
+  let registration : Json = {
+    "apiVersion":"admissionregistration.k8s.io/v1","kind":"ValidatingWebhookConfiguration",
+    "metadata":{"name":"moonapp-reviews"},
+    "webhooks":[{"name":"validate.moonoperator.dev","clientConfig":endpoint("/validate"),
+      "admissionReviewVersions":["v1"],"failurePolicy":"Fail","sideEffects":"None","timeoutSeconds":5,
+      "namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":ns}},
+      "rules":[{"operations":["CREATE","UPDATE"],"apiGroups":["moonoperator.dev"],"apiVersions":["v1"],"resources":["moonapps"],"scope":"Namespaced"}]}]
+  }
+  ignore(kubectl(["apply","-f","-"],input=registration.stringify()))
+  let crd = "crd/moonapps.moonoperator.dev"
+  let definition = @json.parse(kubectl(["get",crd,"-o","json"]))
+  guard field(field(definition,"spec"),"versions") is [Object(version)] else { fail("expected single v1 storage version") }
+  let alpha = version.copy()
+  alpha["name"] = Json::string("v1alpha1")
+  alpha["storage"] = Json::boolean(false)
+  let patch : Json = {"spec":{"versions":[Json::object(version),Json::object(alpha)],
+    "conversion":{"strategy":"Webhook","webhook":{"conversionReviewVersions":["v1"],"clientConfig":endpoint("/convert")}}}}
+  ignore(kubectl(["patch",crd,"--type=merge","-p",patch.stringify()]))
+  @async.sleep(4000)
+  let invalid : Json = {"apiVersion":"moonoperator.dev/v1","kind":"MoonApp","metadata":{"name":"spaces"},"spec":{"image":"  "}}
+  let denied = @shell.Cmd("kubectl",["--context","kind-moonoperator-e2e","-n",ns,"create","--dry-run=server","-f","-"], stdin=Text(invalid.stringify()),stderr=Capture).output(timeout_ms=12000)
+  if !denied.stderr().contains("expected a valid MoonApp") { println(denied.stderr()); fail("missing webhook denial") }
+  assert_true(denied.exit_code() != 0)
+  ignore(kubectl(["create","--dry-run=server","-f","-"],input=invalid.stringify().replace_all(old="  ",new="demo")))
+  let original = @json.parse(kubectl(["get","moonapp","demo-app","-o","json"]))
+  let converted = @json.parse(kubectl(["get","--raw","/apis/moonoperator.dev/v1alpha1/namespaces/moonoperator-e2e/moonapps/demo-app"]))
+  assert_eq(field(converted,"apiVersion"),Json::string("moonoperator.dev/v1alpha1"))
+  assert_eq(field(converted,"spec"),field(original,"spec"))
+  assert_eq(field(field(converted,"metadata"),"uid"),field(field(original,"metadata"),"uid"))
+  let report : Json = {"admission_denied":true,"admission_allowed":true,"conversion_preserved_uid_and_spec":true}
+  @fs.write_file("review-report.json",report.stringify(indent=2))
+  println(report.stringify())
+}
+
 async fn main {
   // The script only touches an explicitly named disposable Kind context.
   let args = @env.args()
   if args.length() == 2 && args[1] == "--failover" { return failover() }
+  if args.length() == 2 && args[1] == "--reviews" { return verify_reviews() }
   guard args.length() == 2 || args.length() == 3 else { fail("usage: kind-e2e.mbtx MANIFEST_GENERATOR_BINARY [SOAK_SECONDS|services]") }
   let services_only = args.length() == 3 && args[2] == "services"
   let soak_seconds = if args.length() == 3 && !services_only {

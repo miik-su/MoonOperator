@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: moonapp-reviews
+data:
+  nginx.conf: |
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+    events { worker_connections 128; }
+    http {
+      access_log off;
+      client_body_temp_path /tmp/body;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+      server {
+        listen 8443 ssl;
+        ssl_certificate /tls/tls.crt;
+        ssl_certificate_key /tls/tls.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        client_max_body_size 4m;
+        client_body_timeout 3s;
+        location ~ ^/(validate|convert)$ {
+          proxy_http_version 1.1;
+          proxy_pass_request_headers off;
+          proxy_set_header Content-Type application/json;
+          proxy_read_timeout 4s;
+          proxy_pass http://127.0.0.1:9080;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moonapp-reviews
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: moonapp-reviews}
+  template:
+    metadata:
+      labels: {app: moonapp-reviews}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: reviews
+          image: moonoperator:dev
+          imagePullPolicy: Never
+          env:
+            - {name: MOONOPERATOR_WEBHOOK_ONLY, value: "1"}
+          resources:
+            limits: {memory: 256Mi, cpu: 500m}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+        - name: proxy
+          image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+          command: ["nginx", "-g", "daemon off;"]
+          readinessProbe:
+            tcpSocket: {port: 8443}
+            periodSeconds: 2
+          resources:
+            limits: {memory: 64Mi, cpu: 200m}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tls, mountPath: /tls, readOnly: true}
+            - {name: config, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf, readOnly: true}
+            - {name: temp, mountPath: /tmp}
+      volumes:
+        - name: tls
+          secret: {secretName: moonapp-reviews, defaultMode: 0440}
+        - name: config
+          configMap: {name: moonapp-reviews}
+        - name: temp
+          emptyDir: {sizeLimit: 32Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: moonapp-reviews
+spec:
+  selector: {app: moonapp-reviews}
+  ports:
+    - {port: 443, targetPort: 8443}
