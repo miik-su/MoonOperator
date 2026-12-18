@@ -159,7 +159,9 @@ Process RSS rose from 9,216 to 9,308 KiB over that window.
 The [24-hour Windows synthetic soak](docs/evidence/20261215-windows-soak/README.md)
 completed 554,400,800 iterations in one process. The queue drained to zero
 and the cache retained all 1,000 objects. This run used synthetic resources
-and did not measure process RSS.
+and did not measure process RSS. A later [65-second Windows check](docs/evidence/20261218-quality/README.md)
+verified current and peak working set sampling at startup, after one minute
+and at shutdown. A day-long memory trace is still pending.
 The [full native regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
 passed 82 tests on December 5. See [the load guide](docs/benchmarks.md) for
 the opt-in longer probes and how to read their results.
@@ -219,7 +221,10 @@ operation.
 The local process uses the loopback proxy when neither a kubeconfig override
 nor in-cluster configuration is present. Set `MOONOPERATOR_KUBECONFIG` to a JSON
 or restricted YAML kubeconfig file for HTTPS
-bearer authentication (`MOONOPERATOR_KUBECONFIG_JSON` remains an alias). Relative
+bearer authentication (`MOONOPERATOR_KUBECONFIG_JSON` remains an alias).
+YAML is validated and decoded in one pass. Use a single document with
+nonempty string keys, no duplicates, anchors, aliases or explicit tags.
+Quote numeric or boolean-looking tokens to keep them strings. Relative
 CA/tokenFile paths resolve against that file. In-cluster ServiceAccount config
 is selected via `KUBERNETES_SERVICE_HOST/PORT`; mounted tokens are reread per
 request. The [real expiry probe](docs/evidence/20261212-acceptance-followup/README.md#projected-token-expiry)

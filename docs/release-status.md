@@ -31,6 +31,8 @@ v0.1.4 public download and rebuild check follows publication.
   and WASM guest checks on RC1 and 0.10.17.
 - [December 17 regressions](evidence/20261217-recovery/README.md) cover idle
   watch renewal, JSON depth errors and API server ports.
+- [December 18 checks](evidence/20261218-quality/README.md) cover single-pass
+  kubeconfig parsing and Windows working set sampling.
 
 These results apply to the recorded source revisions. The draft image has
 not been rebuilt with these changes.
