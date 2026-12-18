@@ -32,6 +32,22 @@ The [completed 24-hour Windows run](evidence/20261215-windows-soak/README.md)
 used the rate cap and verified queue drain and cache size. The cause of the
 earlier uncapped panic remains unconfirmed.
 
+For a new Windows working set run, use 86,400 seconds and a 10,000 rate
+limit. Keep the process online and preserve the input, progress journal and
+final report in one directory. Verify them together after shutdown:
+
+```sh
+moon run scripts/verify-working-set.mbtx -- RUN_DIRECTORY
+moon run scripts/verify-working-set.mbtx -- docs/evidence/20261218-quality --smoke
+```
+
+The default gate requires a full day. It compares every sample to the journal,
+checks increasing elapsed time and iterations, positive working set values,
+nondecreasing peaks, a maximum 90-second sampling gap, balanced retries, an
+empty queue and the final cache size. The explicit smoke mode accepts a
+shorter run from one minute. Neither mode tests heap retention or proves
+absence of leaks. The December 15 run predates these counters.
+
 The [manual Kind workflow](https://github.com/miik-su/MoonOperator/actions/workflows/kind.yml)
 accepts a 60-second, one-hour or two-hour live probe on Kubernetes 1.37.0.
 The sample records MoonApp convergence, readiness, operator restarts, and the

@@ -1,0 +1,81 @@
+----
+import {
+  "moonbitlang/async@0.22.5/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/env",
+}
+----
+
+fn field(obj : Json, key : String) -> Json raise {
+  guard obj is Object(fields) && fields.get(key) is Some(value) else {
+    fail("missing field " + key)
+  }
+  value
+}
+
+fn number(obj : Json, key : String) -> Double raise {
+  let raw = field(obj, key)
+  let value = match raw { String(s) => @json.parse(s); other => other }
+  guard value is Number(n, ..) && !n.is_inf() && n >= 0 && n.floor() == n else {
+    fail("invalid counter " + key)
+  }
+  n
+}
+
+async fn main {
+  let args = @env.args()
+  guard args.length() == 2 || (args.length() == 3 && args[2] == "--smoke") else {
+    fail("usage: verify-working-set.mbtx RUN_DIRECTORY [--smoke]")
+  }
+  let prefix = args[1] + "/"
+  let model = @json.parse(@fs.read_file(prefix + "soak-input.json").text())
+  let report = @json.parse(@fs.read_file(prefix + "soak-report.json").text())
+  let journal = @fs.read_file(prefix + "soak-progress.jsonl").text()
+  let daily = args.length() == 2
+  let seconds = number(model,"duration_seconds")
+  assert_true(if daily { seconds == 86400.0 } else { seconds >= 60.0 && seconds < 86400.0 })
+  assert_eq(field(report,"completed"), Json::boolean(true))
+  assert_eq(number(report,"queue_pending_end"),0.0)
+  assert_eq(number(report,"cache_objects_end"),1000.0)
+  assert_eq(number(report,"rate_limit_iterations_per_second"),10000.0)
+  assert_eq(number(report,"reconcile_failures"),number(report,"queue_retries"))
+  assert_true(number(report,"queue_retries") > 0.0)
+  guard field(report,"memory_samples") is Array(samples) && samples.length() >= 2 else {
+    fail("missing working set observations")
+  }
+  let mut index = 0
+  let mut elapsed = -1.0
+  let mut iterations = -1.0
+  let mut peak = 0.0
+  let mut current = 0.0
+  let mut gap = 0.0
+  for line in journal.split("\n") {
+    if line.is_empty() { continue }
+    guard index < samples.length() else { fail("extra journal entry") }
+    let sample = samples[index]
+    assert_true(sample == @json.parse(line.to_owned()))
+    let time = number(sample,"elapsed_ms")
+    let count = number(sample,"iterations")
+    if index == 0 { assert_true(time <= 1000.0 && count == 0.0) }
+    assert_true(time > elapsed && count > iterations)
+    if time - elapsed > gap { gap = time - elapsed }
+    let memory = field(sample,"memory")
+    assert_eq(field(memory,"available"),Json::boolean(true))
+    assert_eq(field(memory,"unit"),Json::string("KiB"))
+    current = number(memory,"working_set_kib")
+    let high = number(memory,"peak_working_set_kib")
+    assert_true(current > 0.0 && high >= current && high >= peak)
+    elapsed = time
+    iterations = count
+    peak = high
+    index += 1
+  }
+  assert_eq(index,samples.length())
+  assert_true(gap <= 90000.0 && elapsed >= seconds * 1000.0 && elapsed <= number(report,"duration_ms"))
+  assert_eq(iterations,number(report,"iterations"))
+  let summary : Json = {
+    "full_day":daily,"samples":index,"max_gap_ms":gap,"iterations":iterations,
+    "final_elapsed_ms":elapsed,"final_working_set_kib":current,"peak_working_set_kib":peak,
+  }
+  println(summary.stringify())
+}
