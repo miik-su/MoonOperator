@@ -26,7 +26,7 @@ release-status.md identify their exact source; historical data is not rewritten.
 | Linux | Native and WASM CI passed; see release-status.md for exact revisions |
 | Kubernetes / Kind | Kubernetes 1.35.8, 1.36.4 and 1.37.0 on amd64 with Calico 3.33.0 passed MoonApp lifecycle, authenticated client, RBAC, ownership admission and policy checks. [Evidence](evidence/20261128-kind-compatibility/README.md) |
 | Experimental WASM host | Current pin is Wasmtime 50.0.5. Dated guest and failure-path verification is linked from release-status.md |
-| HA / webhooks | [Opt-in MoonApp examples](moonapp-ha.md) on main only. One active Lease holder, v1 validation and same-schema v1/v1alpha1 conversion. No fencing or general schema migration. |
+| HA / webhooks | [Opt-in MoonApp examples](moonapp-ha.md) on main only. [Kind 1.37.0](evidence/20261218-election/README.md) verified takeover, HTTPS v1 validation and same-schema v1/v1alpha1 conversion. No fencing or general schema migration. |
 | Benchmarks / load | Fixed dataset and 10s fault probe. The [one-hour Linux run](evidence/20261128-soak-followup/README.md) and [two-hour Kind run](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak) sampled RSS. The [24-hour Windows synthetic run](evidence/20261215-windows-soak/README.md) completed without RSS measurements. |
 | Source archive / publication | Offline source ZIP and notice byte checks passed. Use the [Mooncakes module page](https://mooncakes.io/docs/miik-su/moonoperator) for available registry versions |
 | Follow-up security review | Redacted Resource debug, explicit finalizer results, scoped ownership/adoption, mandatory watch RVs, typed capacity failure policy, bounded file/LIST reads and API type validation verified by focused regressions |

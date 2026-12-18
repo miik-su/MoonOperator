@@ -34,6 +34,28 @@ The independent Service matrix uses the hash-verified v0.1.2 runtime with
 freshly built executables. This tests the code, not a new distribution image.
 There was no partition or fencing test.
 
+## API server webhooks
+
+The [first HTTPS test](https://github.com/miik-su/MoonOperator/actions/runs/50320819322/job/155222906715)
+reached the review server but got HTTP 404. Adding `?timeout=5s` to the
+loopback regression reproduced the failure. [12564f2](https://github.com/miik-su/MoonOperator/commit/12564f22b57551ac8830f43018547c2b666bab7c)
+matches the exact path independently of the query. Both local SDKs passed
+the five cases with that regression. The [1.37.0 job](https://github.com/miik-su/MoonOperator/actions/runs/50321799622/job/155226307851)
+then reported:
+
+```json
+{"holder_changed":true,"candidates":2,"drift_repaired":true}
+{"admission_denied":true,"admission_allowed":true,"conversion_preserved_uid_and_spec":true}
+```
+
+The API server used HTTPS to a TLS sidecar with an ephemeral test certificate.
+It rejected a whitespace-only image with the webhook's denial message,
+accepted a valid server-side dry run and returned a stored v1 MoonApp at
+v1alpha1 with matching UID and spec. Schemas were identical. The test did
+not exercise production trust rotation, mutation or schema migrations.
+The [Service matrix](https://github.com/miik-su/MoonOperator/actions/runs/50321799622)
+passed across all three versions. Only 1.37.0 ran the webhook and failover steps.
+
 ## Wasmtime
 
 The [prior gate](https://github.com/miik-su/MoonOperator/actions/runs/50319711078)
