@@ -144,8 +144,8 @@ memory investigation and additional Kubernetes/CNI/auth matrices. The module nam
 Internal imports, generated interfaces and the current source SBOM use the new
 name. Historical raw observations keep their original source identity. Selecting
 this namespace does not establish Mooncakes authentication or publication rights.
-HA/Lease, admission/conversion webhooks and a general JSON guest ABI are outside
-this single-replica release scope. Scalar Wasmtime hosting remains experimental.
+Published images predate the [MoonApp election and review examples](moonapp-ha.md).
+Scalar Wasmtime hosting remains experimental without a general JSON guest ABI.
 
 The native Docker image can be built after
 `moon build cmd/moonapp --target native --release`; install CRD/RBAC

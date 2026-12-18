@@ -9,7 +9,8 @@ Body/event byte limits, JSON nesting limits, deadlines and cache/queue bounds
 prevent unbounded ordinary accumulation. Explicit RBAC declarations reject
 wildcards. Ownership rejects a second controlling UID. Diagnostics contain only
 queue/cache gauges and should remain on the trusted operator network.
-This is a single-replica framework, not a multitenant isolation boundary.
+Default deployments run one replica. [MoonApp election](moonapp-ha.md) coordinates
+cooperating replicas but provides neither fencing nor multitenant isolation.
 
 Transport accepts only origin-relative request targets, rejects control characters
 and credential-bearing redirects, and validates request JSON before serialization.

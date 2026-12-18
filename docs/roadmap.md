@@ -21,9 +21,9 @@ commits add actual Kind acceptance, metrics/logs, queue backpressure recovery,
 generation predicates, retry-safe cleanup, typed spec views, multiversion CRDs,
 JSON/YAML configuration, scalar WASM execution and reproducible load observations.
 See release-status.md for exact evidence and remaining gates. Long-duration
-soak, broader distribution review, HA/Lease, webhooks and general JSON plugin ABI
-remain separate work. Single replica only; no unexecuted verification is marked
-as passing.
+soak, broader distribution review and a general JSON plugin ABI remain separate
+work. [Experimental Lease and webhook modes](moonapp-ha.md) are available in
+MoonApp on main. Published images retain the previous scope.
 
 Current maintenance implementation and open release gates are tracked in
 maintenance.md. Short Linux RSS, actual Calico enforcement, ownership admission

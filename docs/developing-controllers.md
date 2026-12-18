@@ -28,7 +28,8 @@ adds real desired Deployment/Service generation and status publication.
 Manager/Controller shutdown is cooperative. stop closes queue admission and
 drains eligible ready work; delayed retries are not durable and process restart
 starts a new LIST. Graceful shutdown cannot make arbitrary blocking application
-callbacks safe or persist their side effects. Use one replica; there is no Lease.
+callbacks safe or persist their side effects. Use one replica unless you
+explicitly coordinate leadership as in the [MoonApp example](moonapp-ha.md).
 
 See the [consumer instructions](../examples/consumer/README.md) for running the
 same example from an independent directory using the Mooncakes dependency.

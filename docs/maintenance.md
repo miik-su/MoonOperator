@@ -2,8 +2,8 @@
 
 The project remains a MoonBit Kubernetes Operator framework. Maintenance favors
 correctness, recovery, public API usability, bounded diagnostics and accurate
-distribution evidence. It does not expand the release into HA, conversion
-webhooks or arbitrary untrusted plugin hosting. No registration form or personal
+distribution evidence. [Experimental election and review modes](moonapp-ha.md)
+are source examples outside existing releases. No registration form or personal
 application information is maintained in this repository.
 
 | Work item | Current disposition | Completion evidence / next action |

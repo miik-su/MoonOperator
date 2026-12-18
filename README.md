@@ -2,8 +2,9 @@
 
 A MoonBit-native Kubernetes Operator development framework.
 
-Experimental framework for single-replica development and testing. The source and
-examples are usable from this checkout.
+Experimental framework for Kubernetes controller development and testing.
+MoonApp defaults to one replica. Current source includes opt-in
+[Lease election and MoonApp webhooks](docs/moonapp-ha.md).
 
 | Artifact | Version | Scope |
 | --- | --- | --- |
@@ -61,7 +62,7 @@ The implementation follows the linked MoonOperator design: dynamic resources,
 an injectable Kubernetes client, LIST/WATCH recovery, a bounded cache and work
 queue, and idempotent reconciliation. See [the roadmap](docs/roadmap.md).
 
-This is an early implementation, single replica only. See
+Released images remain single-replica builds. See
 [compatibility and verification](docs/compatibility.md) before deployment.
 
 ## Capabilities and boundaries
@@ -72,13 +73,14 @@ This is an early implementation, single replica only. See
 - Finalizer/ownership helpers, constrained CRD/RBAC generation and the MoonApp example.
 - Fixed-cardinality metrics, safe events and optional bounded scalar WASM validation.
 
-One cooperative event loop and one replica; no HA/Lease election or OS-thread-safe
-shared stores. Independent watches of the same GVK require separate Stores.
+One cooperative event loop per process. The optional two-pod deployment uses
+one active reconciler and a standby. Stores are local and not thread-safe.
+Independent watches of the same GVK require separate Stores.
 A namespaced informer checks LIST objects and Watch events against its configured
 namespace before cache or queue admission. An empty namespace selects all
 namespaces for namespaced resources. Kubernetes RBAC defines what the credentials
 may access. No generated complete Kubernetes SDK, discovery, exec/OIDC or
-client-certificate authentication, admission/conversion webhooks, or general JSON
+client-certificate authentication, generic webhook generator, or general JSON
 guest ABI is provided. ResourcesApplied does not mean Pod Ready. See the
 [scope contract](docs/project-scope.md) and [CRD/RBAC subset](docs/crd-rbac.md).
 

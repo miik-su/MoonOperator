@@ -17,7 +17,10 @@ is guaranteed by this volunteer project. Coordinate disclosure with maintainers.
 
 ## Trust and deployment boundaries
 
-Run one replica with a dedicated, narrowly scoped ServiceAccount. TLS CA and
+Run one replica unless every candidate uses the [same election protocol](docs/moonapp-ha.md).
+Use a dedicated, narrowly scoped ServiceAccount. Restrict writes to the election
+Lease. Keep the webhook backend on loopback and terminate TLS at a trusted
+sidecar with no Kubernetes token. TLS CA and
 hostname verification stay enabled. Loopback HTTP is an explicit development
 option. Diagnostics belong on a trusted network. Kubernetes RBAC, admission,
 network policy and container process limits remain deployment responsibilities.
