@@ -2,6 +2,9 @@
 
 ## On main after the draft build
 
+- Require Wasmtime 50.0.5 for RUSTSEC-2026-0691, -0692 and -0693.
+- Add opt-in MoonApp Lease election and a separate loopback review server.
+
 - Run native and WASM guest checks with warnings denied on RC1 and 0.10.17.
   Verify the actual Wasmtime version in the host probe.
 - Renew clean watch streams after at least 55 seconds without increasing

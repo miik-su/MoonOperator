@@ -26,7 +26,7 @@ v0.1.4 public download and rebuild check follows publication.
 ## Changes on main after the draft
 
 - [December 16 quality checks](evidence/20261216-quality/README.md) cover the
-  corrected Wasmtime version probe and ten cases on the current **50.0.4** pin.
+  corrected Wasmtime version probe and ten cases on the older 50.0.4 pin.
 - [Dual-SDK verification](evidence/20261216-rc1/README.md) covers strict native
   and WASM guest checks on RC1 and 0.10.17.
 - [December 17 regressions](evidence/20261217-recovery/README.md) cover idle
