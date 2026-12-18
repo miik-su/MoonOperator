@@ -95,7 +95,12 @@ fn review(path : String, input : Json) -> Json raise {
 ///|
 async fn handle_review(conn : @http.ServerConnection) -> Unit {
   let req = conn.read_request()
-  guard req.meth == Post && req.path is ("/validate" | "/convert") else {
+  // Kubernetes appends a timeout query to the configured webhook path.
+  let path = match req.path.split_once("?") {
+    Some((route, _)) => route.to_owned()
+    None => req.path
+  }
+  guard req.meth == Post && path is ("/validate" | "/convert") else {
     conn.send_response(404, "Not Found")
     conn.end_response()
     return
@@ -112,7 +117,7 @@ async fn handle_review(conn : @http.ServerConnection) -> Unit {
   let body = try {
     let input = @strictjson.parse(@utf8.decode(bytes.to_bytes()))
     ignore(@core.json_size(input, max_bytes=4194304))
-    review(req.path, input).stringify()
+    review(path, input).stringify()
   } catch {
     _ => {
       conn.send_response(400, "Bad Request")

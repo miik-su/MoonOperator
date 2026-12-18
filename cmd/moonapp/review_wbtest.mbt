@@ -82,7 +82,10 @@ async test "webhook loopback rejects duplicate JSON keys then serves a valid rev
     group.spawn_bg(() => serve_reviews(server), no_wait=true)
     let (bad, _) = @http.post(url, "{\"request\":{},\"request\":{}}")
     assert_eq(bad.code, 400)
-    let (ok, data) = @http.post(url, admission("demo").stringify())
+    let (ok, data) = @http.post(
+      url + "?timeout=5s",
+      admission("demo").stringify(),
+    )
     assert_eq(ok.code, 200)
     let resp = @core.field(@json.parse(data.text()), "response")
     assert_eq(@core.field(resp, "allowed"), Json::boolean(true))

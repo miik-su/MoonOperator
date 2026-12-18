@@ -77,6 +77,7 @@ jobs:
         run: |
           kubectl --context kind-moonoperator-e2e -n moonoperator-e2e get moonapps,pods,deployments,services,endpointslices -o wide || true
           kubectl --context kind-moonoperator-e2e -n moonoperator-e2e logs deployment/moonoperator || true
+          kubectl --context kind-moonoperator-e2e -n moonoperator-e2e logs -l app=moonapp-reviews --all-containers --tail=20 || true
       - name: Delete disposable cluster
         if: always()
         run: |
