@@ -1,4 +1,4 @@
-# Maintenance contract and open gates · 2026-11-21
+# Maintenance contract and open gates · 2026-12-18
 
 The project remains a MoonBit Kubernetes Operator framework. Maintenance favors
 correctness, recovery, public API usability, bounded diagnostics and accurate
@@ -19,13 +19,16 @@ application information is maintained in this repository.
 | Test models and licenses | Documented | test-models.md and ../LICENSING.md identify synthetic inputs and artifact-specific rights |
 | Source archive integrity | Verified | Actual ZIP paths and ten notice payloads checked. Bundled async/YAML license texts match resolved modules |
 | Container distribution evidence | Verified for the recorded amd64 image | Installed package/source versions, 94 copyright records, ten matching notice files, executable SHA-256 and native linkage. [Evidence](evidence/20261121-redistribution/README.md) |
-| Experimental Wasmtime advisory check | Updated | Wasmtime 50.0.3 passed the exact-version OSV query and ten-case host probe. See [archived evidence](evidence/20261121-protocol/README.md) |
+| Experimental Wasmtime host | Pinned to 50.0.4 | [Verified runtime and ten host cases](evidence/20261216-quality/README.md#wasmtime-correction). The [November advisory query](evidence/20261121-protocol/README.md) covers only the older pin. |
 | Distribution and vulnerability coverage | Partial | All installed Ubuntu package sources mapped and downloaded. A byte-matched map confirms the selected archive members. Production exports one filesystem layer and the verified Ubuntu sources are bundled locally. The audited image uses the pinned scalar UTF runtime. Source delivery and builder-component obligations for a formal release remain open |
 | Full native regression | Available, not executed in this maintenance pass | Manual release-validation workflow; targeted testing was explicitly requested |
 | Synthetic and real-cluster soak | Verified for these workloads | [One-hour Linux](evidence/20261128-soak-followup/README.md) and [two-hour Kind](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak) runs include RSS. The [24-hour Windows synthetic run](evidence/20261215-windows-soak/README.md) verified queue drain and cache size without RSS. |
 | Multi-version Kubernetes/CNI/auth | Partially verified | Kind 1.35.8, 1.36.4 and 1.37.0 with Calico 3.33.0 passed. [Reports](evidence/20261128-kind-compatibility/README.md). Other versions, CNIs and identity providers remain open |
 | Mooncakes library release | Versioned | Verify each published version with an independent consumer and no source override. [Registry](https://mooncakes.io/docs/miik-su/moonoperator) |
 
+Use the [bug form](https://github.com/miik-su/MoonOperator/issues/new?template=bug.yml)
+for reproducible public defects. Follow [SECURITY.md](../SECURITY.md) for
+sensitive findings. Link the fix and focused regression to the report.
 For each meaningful change, record the problem, resulting behavior, affected
 public API/docs, narrow verification and remaining limitations. Keep separate
 substantive commits. Issue/PR labels may distinguish bug/security/reliability/

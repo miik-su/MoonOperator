@@ -1,5 +1,19 @@
 # 0.1.4
 
+## On main after the draft build
+
+- Run native and WASM guest checks with warnings denied on RC1 and 0.10.17.
+  Verify the actual Wasmtime version in the host probe.
+- Renew clean watch streams after at least 55 seconds without increasing
+  fault counters or backoff. Short disconnects retain retry protection.
+- Classify excessive JSON nesting as Invalid, validate explicit API server
+  ports and return accurate HTTP reason phrases on diagnostic endpoints.
+- Decode restricted kubeconfig YAML during validation in one pass. Reject
+  non-finite plain numbers and empty mapping keys.
+- Sample Windows working set and lifetime peak in synthetic load runs.
+
+## Draft build
+
 - Use Ubuntu's OpenSSL 3.0.13-0ubuntu3.18 update in the Linux amd64 image.
 - Check runner boot hashes and signed matching source archives before creating a draft.
 - Require Wasmtime 50.0.4 for the optional WASM host and verify its upstream archive SHA-256.

@@ -23,6 +23,18 @@ Ubuntu-signed corresponding sources and five verified draft attachments.
 The candidate includes Ubuntu's OpenSSL `3.0.13-0ubuntu3.18` update. The
 v0.1.4 public download and rebuild check follows publication.
 
+## Changes on main after the draft
+
+- [December 16 quality checks](evidence/20261216-quality/README.md) cover the
+  corrected Wasmtime version probe and ten cases on the current **50.0.4** pin.
+- [Dual-SDK verification](evidence/20261216-rc1/README.md) covers strict native
+  and WASM guest checks on RC1 and 0.10.17.
+- [December 17 regressions](evidence/20261217-recovery/README.md) cover idle
+  watch renewal, JSON depth errors and API server ports.
+
+These results apply to the recorded source revisions. The draft image has
+not been rebuilt with these changes.
+
 ## Earlier validation
 
 Earlier bounded evidence is archived in
@@ -54,9 +66,8 @@ reports, the initial archive failure, and the exact scope of each result.
 Protocol hardening source `39f6383` passed [Kind acceptance](https://github.com/miik-su/MoonOperator/actions/runs/44730507863).
 The [native job](https://github.com/miik-su/MoonOperator/actions/runs/44730507770)
 passed the test stages and failed the OSV advisory gate for the older Wasmtime
-50.0.1 pin. The optional runtime was updated to
-[50.0.3](https://github.com/bytecodealliance/wasmtime/releases/tag/v50.0.3).
-The local OSV query for that exact crates.io version returned no advisory IDs.
+50.0.1 pin. The [November replacement and OSV result](evidence/20261121-protocol/README.md)
+are historical and do not establish advisory status for the current pin.
 
 On source `457c794`, the [focused Linux native workflow](https://github.com/miik-su/MoonOperator/actions/runs/44881119471)
 [experimental WASM probe](https://github.com/miik-su/MoonOperator/actions/runs/44881119458),
