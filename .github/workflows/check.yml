@@ -23,6 +23,7 @@ jobs:
       - run: moon check --target native --deny-warn
       - run: moon test internal/strictjson/parse_wbtest.mbt core/identity_test.mbt core/typed_test.mbt --target native
       - run: moon fmt --check
+      - run: moon test cmd/moonapp/lease_wbtest.mbt cmd/moonapp/review_wbtest.mbt --target native
       - run: moon test runtime/renewal_wbtest.mbt watch/renewal_test.mbt controller/depth_test.mbt transport/port_test.mbt --target native
       - run: moon test examples/moonapp/drift_test.mbt testing/routes_test.mbt --target native
       - run: moon info --target native

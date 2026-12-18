@@ -1,6 +1,10 @@
 ///|
 async fn main {
   @signal.set_global_cancellation_signals([SIGINT, SIGTERM])
+  if @env.get_env_var("MOONOPERATOR_WEBHOOK_ONLY") is Some(mode) {
+    guard mode == "1" else { fail("expected MOONOPERATOR_WEBHOOK_ONLY=1") }
+    return serve_reviews(@http.Server(@socket.Addr::parse("127.0.0.1:9080")))
+  }
   let ns = @env.get_env_var("MOONOPERATOR_NAMESPACE").unwrap_or("default")
   let metrics = @observability.Metrics::new()
   let logger = @observability.Logger::stdout()

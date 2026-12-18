@@ -1,4 +1,9 @@
 import {
+  "miik-su/moonoperator/crd",
+  "miik-su/moonoperator/internal/strictjson",
+  "moonbitlang/async/http",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/encoding/utf8",
   "miik-su/moonoperator/core",
   "miik-su/moonoperator/client",
   "miik-su/moonoperator/transport",
