@@ -14,7 +14,8 @@ async fn main {
     max_object_bytes=262144,
   )
   let memory = @process.memory()
-  if @core.field(memory, "available") != Json::boolean(true) {
+  if !(@async.platform is Linux) ||
+    @core.field(memory, "available") != Json::boolean(true) {
     fail("RSS profile requires Linux; unavailable is not a pass")
   }
   let stages : Array[Json] = [{ "stage": "start", "memory": memory }]
