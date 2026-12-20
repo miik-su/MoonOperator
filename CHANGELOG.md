@@ -2,6 +2,10 @@
 
 ## On main after the draft build
 
+- Schedule Lease renewal from the previous request start and retain acquisition
+  metadata. Return 405 for unsupported methods on review routes. Reject nested
+  JSON before decoding the disconnect threshold and guest results.
+
 - Require Wasmtime 50.0.5 for RUSTSEC-2026-0691, -0692 and -0693.
 - Add opt-in MoonApp Lease election and a separate loopback review server.
 

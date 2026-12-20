@@ -8,6 +8,8 @@ MoonApp defaults to one replica. Current source includes opt-in
 The [Kind 1.37.0 record](docs/evidence/20261218-election/README.md)
 covers leader replacement and drift repair after pod deletion, HTTPS
 admission decisions and same-schema API version conversion.
+The [December 20 regression checks](docs/evidence/20261220-quality/README.md)
+cover slow Lease responses, webhook method handling and scalar input limits.
 
 | Artifact | Version | Scope |
 | --- | --- | --- |

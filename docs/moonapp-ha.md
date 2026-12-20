@@ -67,6 +67,8 @@ There is no client certificate authentication. The example is for isolated tests
   v1alpha1 with **identical schemas**. Only apiVersion changes. Ordering,
   metadata, spec and status are preserved. A bad item fails the whole batch.
   Keep v1 as the storage version. The default CRD remains v1 only.
+* Other methods on either route return HTTP 405 with `Allow: POST`.
+  Unknown paths return 404. The local backend has no built-in authentication.
 * Each process accepts four concurrent connections, three seconds per request
   and up to 4 MiB of body data with strict JSON parsing and tree budgets.
 
