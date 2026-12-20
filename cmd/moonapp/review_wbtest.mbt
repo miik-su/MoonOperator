@@ -80,6 +80,17 @@ async test "webhook loopback rejects duplicate JSON keys then serves a valid rev
   let url = "http://127.0.0.1:\{server.addr.port()}/validate"
   @async.with_task_group(group => {
     group.spawn_bg(() => serve_reviews(server), no_wait=true)
+    for route in ["/validate?timeout=5s", "/convert", "/other"] {
+      let (response, _) = @http.get(
+        "http://127.0.0.1:\{server.addr.port()}\{route}",
+      )
+      if route == "/other" {
+        assert_eq(response.code, 404)
+      } else {
+        assert_eq(response.code, 405)
+        assert_eq(response.headers.get("Allow"), Some("POST"))
+      }
+    }
     let (bad, _) = @http.post(url, "{\"request\":{},\"request\":{}}")
     assert_eq(bad.code, 400)
     let (ok, data) = @http.post(
@@ -87,7 +98,7 @@ async test "webhook loopback rejects duplicate JSON keys then serves a valid rev
       admission("demo").stringify(),
     )
     assert_eq(ok.code, 200)
-    let resp = @core.field(@json.parse(data.text()), "response")
+    let resp = @core.field(@strictjson.parse(data.text()), "response")
     assert_eq(@core.field(resp, "allowed"), Json::boolean(true))
   })
 }

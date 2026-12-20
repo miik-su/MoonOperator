@@ -100,8 +100,16 @@ async fn handle_review(conn : @http.ServerConnection) -> Unit {
     Some((route, _)) => route.to_owned()
     None => req.path
   }
-  guard req.meth == Post && path is ("/validate" | "/convert") else {
+  guard path is ("/validate" | "/convert") else {
     conn.send_response(404, "Not Found")
+    conn.end_response()
+    return
+  }
+  guard req.meth == Post else {
+    conn.send_response(405, "Method Not Allowed", extra_headers={
+      "Allow": "POST",
+      "Connection": "close",
+    })
     conn.end_response()
     return
   }
