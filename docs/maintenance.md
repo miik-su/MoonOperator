@@ -1,4 +1,4 @@
-# Maintenance contract and open gates · 2026-12-18
+# Maintenance contract and open gates · 2026-12-20
 
 The project remains a MoonBit Kubernetes Operator framework. Maintenance favors
 correctness, recovery, public API usability, bounded diagnostics and accurate
@@ -22,7 +22,7 @@ application information is maintained in this repository.
 | Experimental Wasmtime host | Pinned to 50.0.5 | Check the exact release archive digest, OSV query and ten host cases for each pin. The [earlier probe](evidence/20261216-quality/README.md#wasmtime-correction) used 50.0.4. |
 | Distribution and vulnerability coverage | Partial | All installed Ubuntu package sources mapped and downloaded. A byte-matched map confirms the selected archive members. Production exports one filesystem layer and the verified Ubuntu sources are bundled locally. The audited image uses the pinned scalar UTF runtime. Source delivery and builder-component obligations for a formal release remain open |
 | Full native regression | Available, not executed in this maintenance pass | Manual release-validation workflow; targeted testing was explicitly requested |
-| Synthetic and real-cluster soak | Verified for these workloads | [One-hour Linux](evidence/20261128-soak-followup/README.md) and [two-hour Kind](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak) runs include RSS. The [24-hour Windows synthetic run](evidence/20261215-windows-soak/README.md) verified queue drain and cache size without RSS. |
+| Synthetic and real-cluster soak | Verified for these workloads | [One-hour Linux](evidence/20261128-soak-followup/README.md) and [two-hour Kind](evidence/20261212-acceptance-followup/README.md#two-hour-kind-soak) runs include RSS. The [second 24-hour Windows synthetic run](evidence/20261219-working-set/README.md) verified 1,441 working set samples, queue drain and cache size. |
 | Multi-version Kubernetes/CNI/auth | Partially verified | Kind 1.35.8, 1.36.4 and 1.37.0 with Calico 3.33.0 passed. [Reports](evidence/20261128-kind-compatibility/README.md). Other versions, CNIs and identity providers remain open |
 | Mooncakes library release | Versioned | Verify each published version with an independent consumer and no source override. [Registry](https://mooncakes.io/docs/miik-su/moonoperator) |
 

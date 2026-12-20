@@ -47,6 +47,8 @@ nondecreasing peaks, a maximum 90-second sampling gap, balanced retries, an
 empty queue and the final cache size. The explicit smoke mode accepts a
 shorter run from one minute. Neither mode tests heap retention or proves
 absence of leaks. The December 15 run predates these counters.
+The [December 19 full-day report](evidence/20261219-working-set/README.md)
+includes the working set journal and passed the default verifier.
 
 The [manual Kind workflow](https://github.com/miik-su/MoonOperator/actions/workflows/kind.yml)
 accepts a 60-second, one-hour or two-hour live probe on Kubernetes 1.37.0.

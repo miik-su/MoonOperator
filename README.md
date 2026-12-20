@@ -166,7 +166,9 @@ completed 554,400,800 iterations in one process. The queue drained to zero
 and the cache retained all 1,000 objects. This run used synthetic resources
 and did not measure process RSS. A later [65-second Windows check](docs/evidence/20261218-quality/README.md)
 verified current and peak working set sampling at startup, after one minute
-and at shutdown. A day-long memory trace is still pending.
+and at shutdown. A [second full-day run](docs/evidence/20261219-working-set/README.md)
+recorded 1,441 samples and a peak Windows working set of 11,916 KiB across
+560,207,800 iterations. The queue drained and all 1,000 objects remained cached.
 The [full native regression](https://github.com/miik-su/MoonOperator/actions/runs/47495070803)
 passed 82 tests on December 5. See [the load guide](docs/benchmarks.md) for
 the opt-in longer probes and how to read their results.
