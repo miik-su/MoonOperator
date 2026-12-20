@@ -31,8 +31,12 @@ held record remains unchanged for 15 seconds on its own clock. A new version
 resets that interval. It polls every two seconds and retries acquisition
 conflicts. A restarting holder also waits for expiry.
 
-Renewals sleep three seconds between writes with a three-second request
-timeout. A missed renewal window or failed update cancels the controller
+Renewals target three seconds between PUT start times with a three-second
+request timeout. A response after 2.5 seconds leaves a 0.5-second wait.
+Each renewal must still have more than three seconds left in the previous
+eight-second window before sending. Renewal keeps the acquisition time and
+transition count. Taking over from another holder refreshes the acquisition
+time and increments the count. A missed window or failed update cancels the controller
 group and exits the process. The reconciliation client rejects new requests
 eight seconds after the last confirmed write began. The Deployment checks
 `/healthz` for both pods. Only the active, synchronized controller can return

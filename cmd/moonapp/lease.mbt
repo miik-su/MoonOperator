@@ -40,6 +40,53 @@ fn Observation::eligible(
 }
 
 ///|
+const LeaseWindow : Int64 = 8000L
+
+///|
+const RequestBudget : Int32 = 3000
+
+///|
+/// Schedule from the prior PUT start, never from its response time.
+fn renewal_delay(deadline : Int64, now : Int64) -> Int32 {
+  let due = deadline - LeaseWindow + 3000L
+  if due > now {
+    (due - now).to_int()
+  } else {
+    0
+  }
+}
+
+///|
+fn next_spec(lease : @core.Resource, id : String, stamp : String) -> Json raise {
+  let spec = @core.field(lease.json(), "spec")
+  let fields = match spec {
+    Object(m) => m.copy()
+    Null => Map([])
+    _ => fail("invalid Lease spec")
+  }
+  let previous = @core.text(@core.field(spec, "holderIdentity"))
+  if previous != id {
+    fields["acquireTime"] = Json::string(stamp)
+    let count = match fields.get("leaseTransitions") {
+      None => 0.0
+      Some(Number(n, ..)) if n >= 0.0 && n < 2147483647.0 && n == n.floor() => n
+      _ => fail("invalid Lease transition count")
+    }
+    fields["leaseTransitions"] = Json::number(
+      if previous.is_empty() {
+        count
+      } else {
+        count + 1.0
+      },
+    )
+  }
+  fields["holderIdentity"] = Json::string(id)
+  fields["leaseDurationSeconds"] = Json::number(15.0)
+  fields["renewTime"] = Json::string(stamp)
+  Json::object(fields)
+}
+
+///|
 /// Use the resourceVersion from the last read/write as the update precondition.
 async fn claim(
   api : @client.Client,
@@ -48,16 +95,19 @@ async fn claim(
   deadline : Ref[Int64],
 ) -> @core.Resource {
   let start = @async.now()
+  let prior = deadline.val
+  guard prior == 0L || start + RequestBudget.to_int64() < prior else {
+    fail("Lease renewal window lost")
+  }
   let stamp = @core.rfc3339(@env.now().reinterpret_as_int64() / 1000L).replace_all(
     old="Z",
     new=".000000Z",
   )
-  let candidate = lease.with_field("spec", {
-    "holderIdentity": id,
-    "leaseDurationSeconds": 15,
-    "renewTime": stamp,
+  let candidate = lease.with_field("spec", next_spec(lease, id, stamp))
+  let saved = @async.with_timeout(RequestBudget, () => {
+    api.update(lease_type, candidate)
   })
-  let saved = @async.with_timeout(3000, () => api.update(lease_type, candidate))
+  let finished = @async.now()
   guard !saved.resource_version().is_empty() &&
     saved.resource_version() != lease.resource_version() &&
     !saved.deleting() &&
@@ -66,10 +116,11 @@ async fn claim(
     Json::string(id) &&
     @core.field(@core.field(saved.json(), "spec"), "leaseDurationSeconds") ==
     Json::number(15.0) &&
-    @async.now() < start + 8000L else {
+    finished < start + RequestBudget.to_int64() &&
+    (prior == 0L || finished < prior) else {
     fail("Lease update not confirmed")
   }
-  deadline.val = start + 8000L
+  deadline.val = start + LeaseWindow
   saved
 }
 
@@ -116,10 +167,7 @@ async fn renew(
   defer revoke()
   let mut current = lease
   for ;; {
-    @async.sleep(3000)
-    guard @async.now() + 3000L < deadline.val else {
-      fail("Lease renewal window lost")
-    }
+    @async.sleep(renewal_delay(deadline.val, @async.now()))
     current = claim(api, current, id, deadline)
   }
 }

@@ -56,3 +56,43 @@ async test "only a successful versioned Lease update can start a leader" {
   )
   assert_eq(other.val, 0L)
 }
+
+///|
+test "slow successful claims retain the next full PUT budget" {
+  for elapsed in [0L, 1999L, 2000L, 2500L, 2999L, 3000L, 3100L] {
+    let delay = renewal_delay(8000L, elapsed)
+    let next = elapsed + delay.to_int64()
+    assert_eq(next, if elapsed > 3000L { elapsed } else { 3000L })
+    assert_true(next + RequestBudget.to_int64() < 8000L)
+  }
+}
+
+///|
+async test "a missed renewal window cannot start a write" {
+  let called = Ref(false)
+  let api = @client.Client::new(_ => {
+    called.val = true
+    fail("unexpected PUT")
+  })
+  let deadline = Ref(@async.now() + 3000L)
+  assert_true(
+    try claim(api, record("2", "a"), "a", deadline) catch {
+      _ => true
+    } noraise {
+      _ => false
+    },
+  )
+  assert_false(called.val)
+}
+
+///|
+test "renew preserves acquisition metadata and takeover increments once" {
+  let first = record("1", "")
+  let held = first.with_field("spec", next_spec(first, "a", "t1"))
+  let renewed = next_spec(held, "a", "t2")
+  assert_eq(@core.field(renewed, "acquireTime"), Json::string("t1"))
+  assert_eq(@core.field(renewed, "leaseTransitions"), Json::number(0.0))
+  let taken = next_spec(held.with_field("spec", renewed), "b", "t3")
+  assert_eq(@core.field(taken, "acquireTime"), Json::string("t3"))
+  assert_eq(@core.field(taken, "leaseTransitions"), Json::number(1.0))
+}
