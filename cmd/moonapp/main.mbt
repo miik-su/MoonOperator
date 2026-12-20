@@ -49,13 +49,7 @@ async fn main {
   let max_disconnected_ms = match
     @env.get_env_var("MOONOPERATOR_MAX_DISCONNECTED_MS") {
     None => 180000
-    Some(value) =>
-      match @json.parse(value) {
-        Number(n, ..) if n == n.floor() && n >= 0.0 && n <= 3600000.0 =>
-          n.to_int()
-        _ =>
-          fail("disconnect readiness threshold must be 0..3600000 milliseconds")
-      }
+    Some(value) => disconnect_threshold(value)
   }
   let controller = @controller.Controller::new(
     queue,
@@ -104,4 +98,17 @@ async fn main {
     })
     controller.run(() => store.ready(@app.app_type.gvk), workers=2)
   })
+}
+
+///|
+fn disconnect_threshold(value : String) -> Int32 raise {
+  let parsed = @strictjson.parse(value, max_depth=0) catch {
+    _ => raise @core.Invalid("invalid disconnect readiness threshold")
+  }
+  guard parsed is Number(n, ..) && n == n.floor() && n >= 0.0 && n <= 3600000.0 else {
+    raise @core.Invalid(
+      "disconnect readiness threshold must be 0..3600000 milliseconds",
+    )
+  }
+  n.to_int()
 }

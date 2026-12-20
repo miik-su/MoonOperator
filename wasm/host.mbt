@@ -102,7 +102,12 @@ async fn Host::invoke(
     }
     raise ModuleLoad
   }
-  let value = @json.parse(result.stdout().trim()) catch {
+  decode_result(result.stdout().trim().to_owned())
+}
+
+///|
+fn decode_result(output : String) -> Int32 raise PluginError {
+  let value = @strictjson.parse(output, max_depth=0) catch {
     _ => raise InvalidResult
   }
   match value {

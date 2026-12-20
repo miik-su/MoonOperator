@@ -17,7 +17,6 @@ import {
   "moonbitlang/async",
   "moonbitlang/async/signal",
   "moonbitlang/core/env",
-  "moonbitlang/core/json",
 }
 
 pkgtype(kind: "executable")

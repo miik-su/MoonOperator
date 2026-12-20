@@ -40,6 +40,7 @@ jobs:
         run: >-
           moon test --target native
           cmd/moonapp/lease_wbtest.mbt cmd/moonapp/review_wbtest.mbt
+          cmd/moonapp/config_wbtest.mbt wasm/result_wbtest.mbt
           internal/strictjson/parse_wbtest.mbt core/identity_test.mbt core/typed_test.mbt
           controller/finalizer_test.mbt transport/http_test.mbt
           runtime/renewal_wbtest.mbt watch/renewal_test.mbt
